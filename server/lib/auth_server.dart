@@ -94,7 +94,7 @@ class _JWTBuilder {
 
     final jwt = JWT(accessToken.toJson(), issuer: issuer, header: headerMap);
 
-    return JWTWithExpiry(
+    return (
       jwt: jwt,
       expiryDuration: accessToken.expirationTime - accessToken.issuedAt,
     );
@@ -111,12 +111,7 @@ class _JWTBuilder {
   final int validDuration = 600;
 }
 
-class JWTWithExpiry {
-  const JWTWithExpiry({required this.jwt, required this.expiryDuration});
-
-  final int expiryDuration;
-  final JWT jwt;
-}
+typedef JWTWithExpiry = ({int expiryDuration, JWT jwt});
 
 final class AuthServer {
   /// Builds a [JSON Web Signature (JWS)](https://www.rfc-editor.org/info/rfc7515/)
