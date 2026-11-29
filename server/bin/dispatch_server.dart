@@ -19,9 +19,6 @@ final _router = Router()
 void main(List<String> args) async {
   final log = getLogger('root');
 
-  final authServer = AuthServer();
-  await authServer.serve();
-
   // Use any available host or container IP (usually `0.0.0.0`).
   final ip = InternetAddress.anyIPv4;
 
@@ -33,9 +30,18 @@ void main(List<String> args) async {
 
   // For running in containers, we respect the PORT environment variable.
   log.info('Starting server...');
-  final port = int.parse(Platform.environment['PORT'] ?? '8080');
-  log.finer('Using port $port for server');
-  final server = await serve(handler, ip, port);
+  final apiPort = int.parse(Platform.environment['PORT'] ?? '8080');
+  log.finer('Using port $apiPort for server');
+
+  // Build and start the auth server.
+  final authServer = AuthServer(
+    audienceHost: InternetAddress.loopbackIPv4.host,
+    audiencePort: apiPort,
+  );
+  await authServer.serve();
+
+  // Start main API server.
+  final server = await serve(handler, ip, apiPort);
   log.info(
     'Server listening ${ip == InternetAddress.anyIPv4 ? 'for any IPv4 address ' : ''}on port ${server.port}',
   );

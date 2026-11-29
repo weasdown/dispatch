@@ -73,10 +73,10 @@ final class JWTAccessToken implements AccessToken {
 
 /// Builds [JSON Web Tokens (JWTs)](https://www.jwt.io/).
 class _JWTBuilder {
-  JWTWithExpiry build(String clientID, String host, int port) {
+  JWTWithExpiry build(String clientID, String mainAPIHost, int mainAPIPort) {
     final JWTAlgorithm algorithm = JWTAlgorithm.HS256;
 
-    final claims = tokenClaims(host, port);
+    final claims = tokenClaims(mainAPIHost, mainAPIPort);
     final issuedAt = DateTime.now().toUtc().millisecondsSinceEpoch;
     final accessToken = JWTAccessToken(
       audience: claims['aud'] as String,
@@ -100,10 +100,10 @@ class _JWTBuilder {
     );
   }
 
-  static Map<String, Object?> tokenClaims(String host, int port) => {
-    'aud': '$host:$port',
-    'iss': issuer,
-  };
+  static Map<String, Object?> tokenClaims(
+    String mainAPIHost,
+    int mainAPIPort,
+  ) => {'aud': '$mainAPIHost:$mainAPIPort', 'iss': issuer};
 
   static final String issuer = 'https://github.com/weasdown/dispatch/server';
 
@@ -114,11 +114,25 @@ class _JWTBuilder {
 typedef JWTWithExpiry = ({int expiryDuration, JWT jwt});
 
 final class AuthServer {
+  AuthServer({required this._audienceHost, required this._audiencePort});
+
+  final String _audienceHost;
+
+  final int _audiencePort;
+
   /// Builds a [JSON Web Signature (JWS)](https://www.rfc-editor.org/info/rfc7515/)
   /// that contains a [JSON Web Token (JWT)](https://www.jwt.io/). The JWT
   /// authorises the client to perform particular operations on the main dispatch server.
-  JsonResponse _buildBearerToken(String clientID, String host, int port) {
-    final jwtWithExpiry = _JWTBuilder().build(clientID, host, port);
+  JsonResponse _buildBearerToken(
+    String clientID,
+    String mainAPIHost,
+    int mainAPIPort,
+  ) {
+    final jwtWithExpiry = _JWTBuilder().build(
+      clientID,
+      mainAPIHost,
+      mainAPIPort,
+    );
 
     final jwt = jwtWithExpiry.jwt;
     final signedJWT = _signJWT(jwt);
@@ -170,7 +184,7 @@ final class AuthServer {
 
       final validatedCredentials = _validateQueryParameters(queryParams);
       return validatedCredentials.jsonResponse ??
-          _buildBearerToken(validatedCredentials.clientID!, rootPath, port);
+          _buildBearerToken(validatedCredentials.clientID!, _audienceHost, _audiencePort);
     });
 
     return router;
