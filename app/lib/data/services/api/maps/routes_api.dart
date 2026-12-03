@@ -112,7 +112,7 @@ final class GoogleMapsRoutesAPI implements RoutesAPI {
     });
 
     final http.Response response = await http.post(
-      Uri.parse('${root}/directions/v2:computeRoutes'),
+      Uri.parse('$root/directions/v2:computeRoutes'),
       headers: headers,
       body: body,
     );
