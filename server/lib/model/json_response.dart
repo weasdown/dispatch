@@ -52,11 +52,10 @@ class JsonResponse extends Response {
        );
 
   JsonResponse.unauthorized(
-    Object? body, {
+    super.body, {
     Map<String, /* String | List<String> */ Object>? headers,
     super.context,
   }) : super.unauthorized(
-         body,
          headers: headers?.addHeader(Constants.contentTypeJSON),
        );
 }
