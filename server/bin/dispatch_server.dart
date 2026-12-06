@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:dispatch_server/auth_server.dart';
 import 'package:dispatch_server/middleware/auth.dart';
 import 'package:dispatch_server/middleware/logger.dart';
 import 'package:dispatch_server/routes/event.dart';
@@ -30,18 +29,11 @@ void main(List<String> args) async {
 
   // For running in containers, we respect the PORT environment variable.
   log.info('Starting server...');
-  final apiPort = int.parse(Platform.environment['PORT'] ?? '8080');
-  log.finer('Using port $apiPort for server');
-
-  // Build and start the auth server.
-  final authServer = AuthServer(
-    audienceHost: InternetAddress.loopbackIPv4.host,
-    audiencePort: apiPort,
-  );
-  await authServer.serve();
+  final port = int.parse(Platform.environment['PORT'] ?? '1234');
+  log.finer('Using port $port for server');
 
   // Start main API server.
-  final server = await serve(handler, ip, apiPort);
+  final server = await serve(handler, ip, port);
   log.info(
     'Server listening ${ip == InternetAddress.anyIPv4 ? 'for any IPv4 address ' : ''}on port ${server.port}',
   );

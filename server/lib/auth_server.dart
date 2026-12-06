@@ -40,7 +40,7 @@ final class JWTAccessToken implements AccessToken {
   });
 
   @JsonKey(name: 'aud')
-  final String audience;
+  final Uri audience;
 
   @JsonKey(name: 'client_id')
   final String clientID;
@@ -53,7 +53,7 @@ final class JWTAccessToken implements AccessToken {
   final int issuedAt;
 
   @JsonKey(name: 'iss')
-  final String issuer;
+  final Uri issuer;
 
   @JsonKey(name: 'jti')
   final String jwtID;
@@ -73,16 +73,24 @@ final class JWTAccessToken implements AccessToken {
 
 /// Builds [JSON Web Tokens (JWTs)](https://www.jwt.io/).
 class _JWTBuilder {
-  JWTWithExpiry build(String clientID, String mainAPIHost, int mainAPIPort) {
+  JWTWithExpiry build(String clientID, Uri audience) {
+    if (audience.host.isEmpty) {
+      throw ArgumentError.value(
+        audience.host,
+        'audience.host',
+        'must not be empty',
+      );
+    }
+
     final JWTAlgorithm algorithm = JWTAlgorithm.HS256;
 
-    final claims = tokenClaims(mainAPIHost, mainAPIPort);
+    final claims = tokenClaims(audience);
     final issuedAt = DateTime.now().toUtc().millisecondsSinceEpoch;
     final accessToken = JWTAccessToken(
-      audience: claims['aud'] as String,
+      audience: claims.audience,
       clientID: clientID,
       issuedAt: issuedAt,
-      issuer: claims['iss'] as String,
+      issuer: claims.issuer,
       jwtID: DateTime.now().toIso8601String(),
       expirationTime: issuedAt + validDuration,
       scope: AuthServer._recognisedClients[clientID]!['scope'],
@@ -92,7 +100,11 @@ class _JWTBuilder {
     // TODO check typ value is correct against RFC JWT/JWS specs
     final headerMap = {"alg": algorithm.name, "typ": "JWT"};
 
-    final jwt = JWT(accessToken.toJson(), issuer: issuer, header: headerMap);
+    final jwt = JWT(
+      accessToken.toJson(),
+      issuer: issuer.toString(),
+      header: headerMap,
+    );
 
     return (
       jwt: jwt,
@@ -100,12 +112,12 @@ class _JWTBuilder {
     );
   }
 
-  static Map<String, Object?> tokenClaims(
-    String mainAPIHost,
-    int mainAPIPort,
-  ) => {'aud': '$mainAPIHost:$mainAPIPort', 'iss': issuer};
+  static ({Uri audience, Uri issuer}) tokenClaims(Uri audience) =>
+      (audience: audience, issuer: issuer);
 
-  static final String issuer = 'https://github.com/weasdown/dispatch/server';
+  static final Uri issuer = Uri.parse(
+    'https://github.com/weasdown/dispatch/server',
+  );
 
   /// The amount of time the access token will be valid for, in seconds.
   final int validDuration = 600;
@@ -114,25 +126,15 @@ class _JWTBuilder {
 typedef JWTWithExpiry = ({int expiryDuration, JWT jwt});
 
 final class AuthServer {
-  AuthServer({required this._audienceHost, required this._audiencePort});
+  AuthServer({required this.port, required this.audience});
 
-  final String _audienceHost;
-
-  final int _audiencePort;
+  final Uri audience;
 
   /// Builds a [JSON Web Signature (JWS)](https://www.rfc-editor.org/info/rfc7515/)
   /// that contains a [JSON Web Token (JWT)](https://www.jwt.io/). The JWT
   /// authorises the client to perform particular operations on the main dispatch server.
-  JsonResponse _buildBearerToken(
-    String clientID,
-    String mainAPIHost,
-    int mainAPIPort,
-  ) {
-    final jwtWithExpiry = _JWTBuilder().build(
-      clientID,
-      mainAPIHost,
-      mainAPIPort,
-    );
+  JsonResponse _buildBearerToken(String clientID, Uri audience) {
+    final jwtWithExpiry = _JWTBuilder().build(clientID, audience);
 
     final jwt = jwtWithExpiry.jwt;
     final signedJWT = _signJWT(jwt);
@@ -146,6 +148,11 @@ final class AuthServer {
     return JsonResponse.ok(accessTokenResponse);
   }
 
+  static Uri get defaultAudience =>
+      Uri.parse('https://${InternetAddress.loopbackIPv4.host}:1234');
+
+  static int get defaultPort => 4321;
+
   final String host = 'localhost';
 
   late final Logger log = Logger(runtimeType.toString());
@@ -153,7 +160,7 @@ final class AuthServer {
   FutureOr<Response> _notFoundHandler(Request request) =>
       JsonResponse.notFound('Endpoint ${request.url.path} not found');
 
-  late final int port;
+  final int port;
 
   // TODO store these in a database instead, and not in plaintext.
   static final Map<String, Map<String, dynamic>> _recognisedClients = {
@@ -184,7 +191,7 @@ final class AuthServer {
 
       final validatedCredentials = _validateQueryParameters(queryParams);
       return validatedCredentials.jsonResponse ??
-          _buildBearerToken(validatedCredentials.clientID!, _audienceHost, _audiencePort);
+          _buildBearerToken(validatedCredentials.clientID!, audience);
     });
 
     return router;
@@ -194,6 +201,9 @@ final class AuthServer {
       'ZGlzcGF0Y2gtYXV0aC1zZXJ2ZXItc2VjcmV0LWtleQ==';
 
   Future<void> serve() async {
+    // For running in containers, we respect the PORT environment variable.
+    log.info('Starting auth server...');
+
     // Use any available host or container IP (usually `0.0.0.0`).
     final ip = InternetAddress.anyIPv4;
 
@@ -203,8 +213,6 @@ final class AuthServer {
 
     // For running in containers, we respect the PORT environment variable.
     log.info('Starting auth server...');
-    final port = int.parse(Platform.environment['AUTH_PORT'] ?? '8081');
-    this.port = port;
 
     log.finer('Using port $port for auth server');
     final server = await sio.serve(handler, ip, port);
@@ -381,7 +389,7 @@ void rs256() {
     final jwt = JWT({
       'id': 123,
       'server': {'id': '3e4fc296', 'loc': 'euw-2'},
-    }, issuer: _JWTBuilder.issuer);
+    }, issuer: _JWTBuilder.issuer.toString());
 
     print('cwd: ${Directory.current}');
 
