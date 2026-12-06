@@ -8,10 +8,10 @@ part of 'auth_server.dart';
 
 JWTAccessToken _$JWTAccessTokenFromJson(Map<String, dynamic> json) =>
     JWTAccessToken(
-      audience: json['aud'] as String,
+      audience: Uri.parse(json['aud'] as String),
       clientID: json['client_id'] as String,
       issuedAt: (json['iat'] as num).toInt(),
-      issuer: json['iss'] as String,
+      issuer: Uri.parse(json['iss'] as String),
       jwtID: json['jti'] as String,
       expirationTime: (json['exp'] as num).toInt(),
       scope: json['scope'] as String,
@@ -20,10 +20,10 @@ JWTAccessToken _$JWTAccessTokenFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$JWTAccessTokenToJson(JWTAccessToken instance) =>
     <String, dynamic>{
-      'aud': instance.audience,
+      'aud': instance.audience.toString(),
       'client_id': instance.clientID,
       'iat': instance.issuedAt,
-      'iss': instance.issuer,
+      'iss': instance.issuer.toString(),
       'jti': instance.jwtID,
       'exp': instance.expirationTime,
       'scope': instance.scope,
