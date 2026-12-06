@@ -41,7 +41,7 @@ void main() async {
   });
 
   final http.Response response = await http.post(
-    Uri.parse('https://routes.googleapis.com/directions/v2:computeRoutes'),
+    Uri.https('routes.googleapis.com/directions/v2:computeRoutes'),
     headers: headers,
     body: body,
   );
