@@ -1,5 +1,5 @@
-import 'package:test/test.dart';
 import 'package:dispatch/domain/models/event/event.dart';
+import 'package:test/test.dart';
 
 void main() {
   group('Constructors and factories', () {
