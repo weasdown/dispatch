@@ -17,7 +17,7 @@ class EventApi extends Api {
     // Create a default event
     _events.add(
       Event.withNOC(
-        idNum: nextIDNum,
+        id: EventID(id: nextIDNum),
         address: Address(
           flatNumberOrName: 'Next',
           buildingName: 'Westgate Shopping Centre',
@@ -79,7 +79,7 @@ class EventApi extends Api {
 
       late final Event? event;
       try {
-        event = Event.fromJson(eventJSON!, nextIDNum);
+        event = Event.fromJson(eventJSON!);
       } on Exception catch (e) {
         return Response.badRequest(
           body: 'Invalid request body: $e',

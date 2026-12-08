@@ -66,7 +66,7 @@ class EventRepositoryLocal extends EventRepository {
   }) async {
     _events.add(
       Event.withNOC(
-        idNum: _sequentialId++,
+        id: EventID(id: _sequentialId++),
         address: address,
         location: location,
         noc: noc,
@@ -159,7 +159,7 @@ class EventRepositoryLocal extends EventRepository {
 
     final Event newEvent =
         Event.preAlert(
-          idNum: nextIDNum,
+          id: EventID(id: nextIDNum),
           address: Address(county: 'Oxfordshire'),
           location: LatLng(51.57770580851515, -1.5679285114893033),
         )..addRemarks([

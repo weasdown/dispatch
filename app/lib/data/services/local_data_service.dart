@@ -76,7 +76,7 @@ class LocalDataService {
   static List<Event> get _defaultEvents {
     List<Event> defaults = [
       Event.withNOC(
-        idNum: 3130,
+        id: EventID(id: 3130),
         address: Address(
           flatNumberOrName: 'Next',
           buildingName: 'Westgate Shopping Centre',
@@ -87,12 +87,12 @@ class LocalDataService {
       ),
       _DefaultEvents._greenwayC1,
       Event.preAlert(
-        idNum: 3120,
+        id: EventID(id: 3120),
         address: Address(buildingName: 'Sainsbury\'s Kidlington'),
         location: LatLng(51.80902234666047, -1.2775596525947042),
       ),
       Event.preAlert(
-        idNum: 3121,
+        id: EventID(id: 3121),
         address: Address(
           buildingNumber: '47',
           street: 'Hamble Drive',
@@ -101,13 +101,13 @@ class LocalDataService {
         location: LatLng(51.68256903771005, -1.2649875925459515),
       ),
       Event.withNOC(
-        idNum: 3129,
+        id: EventID(id: 3129),
         address: Address(buildingName: 'Carfax Tower', townOrCity: 'Oxford'),
         location: LatLng(51.752171158042344, -1.2581330894939455),
         noc: Cat2NOC.c2Stabbing(),
       ),
       Event.withNOC(
-        idNum: 3126,
+        id: EventID(id: 3126),
         address: Address(
           buildingNumber: '25',
           street: 'Old Union Way',
@@ -117,7 +117,7 @@ class LocalDataService {
         noc: Cat4NOC.medicalMinor(),
       ),
       Event.withNOC(
-        idNum: 3128,
+        id: EventID(id: 3128),
         address: Address(buildingName: 'Thatcham Station'),
         location: LatLng(51.393901, -1.242779),
         noc: Cat4NOC.mentalHealth(),
@@ -387,7 +387,7 @@ interface class _DefaultUnits {
 
 interface class _DefaultEvents {
   static Event get _defaultC1 => Event.withNOC(
-    idNum: 1025,
+    id: EventID(id: 1025),
     address: Address(county: 'Oxfordshire'),
     location: LatLng(51.57770580851515, -1.5679285114893033),
     noc: Cat1NOC.c1ArrestPeriArrest(),
@@ -396,7 +396,7 @@ interface class _DefaultEvents {
   static Event get _greenwayC1 {
     final User user = LocalDataService.defaultUser;
     return Event.withNOC(
-        idNum: 3127,
+        id: EventID(id: 3127),
         // address: Address(
         //   buildingNumber: '6',
         //   street: 'The Greenway',

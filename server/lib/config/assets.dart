@@ -10,7 +10,7 @@ abstract final class Assets {
 
   static final List<Event> activities = (json.decode(
     File(Assets._events).readAsStringSync(),
-  ) as List).map((event) => Event.fromJson(event, event['id'])).toList();
+  ) as List).map((event) => Event.fromJson(event)).toList();
 
   static List<Unit> get units => List<Map<String, dynamic>>.from(
     json.decode(File(Assets._units).readAsStringSync()),

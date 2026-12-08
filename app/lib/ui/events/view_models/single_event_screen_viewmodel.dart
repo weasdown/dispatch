@@ -160,7 +160,7 @@ class SingleEventScreenViewModel extends ChangeNotifier {
   late Command0<Event> newEvent;
   Future<Result<Event>> _newEvent() async {
     final Event newEvent = Event.preAlert(
-      idNum: nextEventID,
+      id: EventID(id: nextEventID),
       address: null,
       location: null,
     );

@@ -132,7 +132,7 @@ class _SingleEventScreenState extends State<SingleEventScreen> {
 
     setState(() {
       _event = Event.preAlert(
-        idNum: widget.viewModel.nextEventID,
+        id: EventID(id: widget.viewModel.nextEventID),
         address: null,
       );
       widget.viewModel.newEvent.execute();
@@ -182,7 +182,10 @@ class _SingleEventScreenState extends State<SingleEventScreen> {
     // TODO implement building of newEvent using copyWith with values from eventControllers
     final Event newEvent =
         widget.viewModel.event?.copyWith() ??
-        Event.preAlert(idNum: widget.viewModel.nextEventID, address: null);
+        Event.preAlert(
+          id: EventID(id: widget.viewModel.nextEventID),
+          address: null,
+        );
 
     return widget.viewModel.updateEvent.execute(newEvent);
   }

@@ -47,18 +47,20 @@ class Event {
   );
 
   Event.preAlert({
-    required int idNum,
+    required EventID id,
     required Address? address,
     LatLng? location,
   }) : this._(
-         id: EventID(id: idNum),
+         id: id,
          address: address,
          status: EventStatus.preAlert(),
          location: location,
          patients: [],
        );
 
-  factory Event.fromJson(Map<String, dynamic> json, int idNum) {
+  factory Event.fromJson(Map<String, dynamic> json) {
+    final String id = json['id'];
+
     final addressJSON = json['address'];
     final address = addressJSON == null ? null : Address.fromJson(addressJSON);
 
@@ -111,7 +113,7 @@ class Event {
 
       if (noc != null) {
         return Event.withNOC(
-          idNum: idNum,
+          id: EventID.fromString(id),
           address: address!,
           location: location,
           noc: noc,
@@ -120,7 +122,7 @@ class Event {
     }
 
     return Event._(
-      id: EventID(id: idNum),
+      id: EventID.fromString(id),
       address: address,
       status: EventStatus.fromJson(statusJSON),
       location: location,
@@ -129,13 +131,13 @@ class Event {
   }
 
   factory Event.withNOC({
-    required int idNum,
+    required EventID id,
     required Address address,
     required LatLng location,
     required NOC noc,
   }) {
     Event newEvent = Event.preAlert(
-      idNum: idNum,
+      id: id,
       address: address,
       location: location,
     );
