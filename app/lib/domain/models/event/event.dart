@@ -435,7 +435,24 @@ class Event {
 enum NumberOfPatients { none, one, multiple }
 
 class EventID implements Comparable<EventID> {
+  EventID._({required this.date, required this.id});
+
   EventID({required this.id}) : date = DateTime.now();
+
+  factory EventID.fromString(String id) {
+    _validateIDString(id);
+
+    // Build date
+    final dateString = id.substring(1, 7);
+    final year = int.parse('20${dateString.substring(0, 2)}');
+    final month = int.parse(dateString.substring(2, 4));
+    final day = int.parse(dateString.substring(4, 6));
+    final date = DateTime(year, month, day);
+
+    final idInt = int.parse(id.substring(7, 11));
+
+    return EventID._(date: date, id: idInt);
+  }
 
   @override
   int compareTo(EventID other) => _numberPart.compareTo(other._numberPart);
