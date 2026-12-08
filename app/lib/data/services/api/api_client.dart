@@ -1,22 +1,109 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+import '../../../domain/models/event/event.dart';
+import '../../../utils/result.dart';
+
+/// Adds the `Authentication` header to a header configuration.
+typedef AuthHeaderProvider = String? Function();
+
+typedef RequestHeaders = Map<String, String>?;
+
 class ApiClient {
-  ApiClient({required this.host, required this.port});
+  ApiClient({required this.client, required this._host, required this._port});
+
+  Future<void> _authHeader(RequestHeaders headers) async {
+    final header = _authHeaderProvider?.call();
+    if ((header != null) && (headers != null)) {
+      headers["authorization"] = header;
+    }
+  }
+
+  AuthHeaderProvider? _authHeaderProvider;
+
+  set authHeaderProvider(AuthHeaderProvider authHeaderProvider) {
+    _authHeaderProvider = authHeaderProvider;
+  }
 
   WebSocketChannel? _channel;
 
   WebSocketChannel? get channel => _channel;
 
-  Uri get _channelUri => Uri(scheme: 'ws', host: host, port: port);
+  Uri get _channelUri => Uri(scheme: 'ws', host: _host, port: _port);
+
+  final http.Client client;
 
   WebSocketChannel connect() {
     _channel = WebSocketChannel.connect(_channelUri);
     return channel!;
   }
 
-  final String host;
+  /// Example response:
+  /// ```json
+  /// {
+  ///     "id": "S202612080001",
+  ///     "noc": {
+  ///         "category": 3,
+  ///         "priority": 2,
+  ///         "description": "Fall, Injuries unknown"
+  ///     },
+  ///     "status": {
+  ///         "category": 3,
+  ///         "priority": 2,
+  ///         "description": "Fall, Injuries unknown"
+  ///     },
+  ///     "location": [
+  ///         51.748863260384894,
+  ///         -1.261667647754695
+  ///     ],
+  ///     "address": {
+  ///         "flatNumberOrName": "Next",
+  ///         "buildingName": "Westgate Shopping Centre",
+  ///         "townOrCity": "Oxford"
+  ///     },
+  ///     "assignedUnits": [],
+  ///     "patients": [],
+  ///     "category": 3
+  /// }
+  /// ```
+  Future<Result<Event>> getEvent(EventID id) async {
+    try {
+      final path = '/event/$id';
+      final url = Uri.https('$_host:$_port$path');
 
-  final int port;
+      final response = await http.get(
+        url,
+        headers: {'Accept': 'application/json'},
+      );
+
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+        final event = Event.fromJson(
+          jsonDecode(response.body) as Map<String, dynamic>,
+        );
+        return Result<Event>.ok(event);
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        return Result.error(
+          http.ClientException(
+            'Failed to fetch event - got status code ${response.statusCode}',
+          ),
+        );
+      }
+    } on Exception catch (error) {
+      return Result.error(error);
+    } finally {
+      client.close();
+    }
+  }
+
+  final String _host;
+
+  final int _port;
 
   Stream get stream => channel!.stream;
 
