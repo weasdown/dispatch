@@ -460,4 +460,18 @@ class EventID implements Comparable<EventID> {
     final String month = now.month.toString().padLeft(2, "0");
     return 'S${now.year}$month$day$lastFour';
   }
+
+  static void _validateIDString(String id) {
+    if (id.length != 11) {
+      throw ArgumentError.value(
+        id,
+        "id",
+        "must be exactly 11 characters long but was ${id.length} characters long",
+      );
+    }
+
+    if (!id.startsWith("S")) {
+      throw ArgumentError.value(id, "id", "must start with S");
+    }
+  }
 }
