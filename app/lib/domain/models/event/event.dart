@@ -469,6 +469,8 @@ class EventID implements Comparable<EventID> {
 
   String toJson() => toString();
 
+  /// Returns the full ID string as it would appear in an event's page,
+  /// e.g. `S2610301234` for event 1234 on the 30th of May 2026.
   @override
   String toString() {
     final DateTime now = DateTime.now();
