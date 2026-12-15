@@ -7,7 +7,7 @@ import 'package:test/test.dart';
 void main() {
   // final server = DispatchServer(); // FIXME complete issue #88 first
 
-  late final ApiClient apiClient;
+  late ApiClient apiClient;
   setUp(() async {
     apiClient = ApiClient(
       client: http.Client(),
@@ -29,6 +29,14 @@ void main() {
 
       expect(eventID.date, DateTime(2026, 12, 8));
       expect(eventID.id, 1234);
+    });
+  });
+
+  group('getEvents', () {
+    test('All events retrieved', () async {
+      final eventsResult = await apiClient.getEvents();
+      expect(eventsResult, isA<Result>());
+      expect(eventsResult, isA<Result<List<Event>>>());
     });
   });
 }
