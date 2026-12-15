@@ -478,7 +478,8 @@ class EventID implements Comparable<EventID> {
     // Ensure the month and day are two digits by adding leading 0 if required.
     final String day = now.day.toString().padLeft(2, "0");
     final String month = now.month.toString().padLeft(2, "0");
-    return 'S${now.year}$month$day$lastFour';
+    final yearLastTwo = now.year.toString().substring(2, 4);
+    return 'S$yearLastTwo$month$day$lastFour';
   }
 
   static void _validateIDString(String id) {
