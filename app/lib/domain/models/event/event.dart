@@ -310,7 +310,7 @@ class Event {
   /// The latitude and longitude of the emergency.
   LatLng? location;
 
-  final _log = Logger('Event')..level = Level.ALL;
+  final _log = Logger('Event');
 
   // /// Returns the latitude and longitude of a given street [address].
   // Future<Location> _locationFromAddress() async {
