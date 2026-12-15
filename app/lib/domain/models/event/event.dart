@@ -69,12 +69,11 @@ class Event {
     final locationJSON = json['location'];
     final location = LatLngJson.fromJson(locationJSON);
 
-    final patientsJSON = json['patients'] as List?;
-    final patients =
-        patientsJSON
-            ?.map((dynamic patient) => Patient.fromJson(patient))
-            .toList() ??
-        [];
+    final patientsJSON = List<Map<String, dynamic>>.from(json['patients']);
+    final patients = patientsJSON.map((Map<String, dynamic> patient) {
+      final patientObj = Patient.fromJson(patient);
+      return patientObj;
+    }).toList();
 
     if (statusJSON != null) {
       EventStatus? eventStatus;

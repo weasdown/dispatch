@@ -44,9 +44,15 @@ final class Patient implements Person {
   factory Patient.fromJson(Map<String, dynamic> json) => Patient(
     name: json['name'],
     age: json['age'],
-    dateOfBirth: DateTime.tryParse(json['dateOfBirth']),
-    homeAddress: Address.tryParse(json['homeAddress']),
-    gpPractice: GPPractice.tryParse(json['gpPractice']),
+    dateOfBirth: (json['dateOfBirth'] == null)
+        ? null
+        : DateTime.tryParse(json['dateOfBirth']),
+    homeAddress: (json['homeAddress'] == null)
+        ? null
+        : Address.tryParse(json['homeAddress']),
+    gpPractice: (json['gpPractice'] == null)
+        ? null
+        : GPPractice.tryParse(json['gpPractice']),
   );
 
   @override
