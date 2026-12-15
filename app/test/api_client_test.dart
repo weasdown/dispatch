@@ -5,20 +5,23 @@ import 'package:http/http.dart' as http;
 import 'package:test/test.dart';
 
 void main() {
-  final server = DispatchServer(); // FIXME complete issue #88 first
+  // final server = DispatchServer(); // FIXME complete issue #88 first
 
   late final ApiClient apiClient;
   setUp(() async {
     apiClient = ApiClient(
       client: http.Client(),
-      host: server.host,
-      port: server.port,
+      // TODO reinstate setting of host and port from server instance once #88 complete
+      // host: server.host,
+      // port: server.port,
+      host: 'localhost',
+      port: 1234,
     );
   });
 
   group('getEvent', () {
     test('Valid id', () async {
-      final eventID = EventID.fromString('S202612080001');
+      final eventID = EventID.fromString('S2612080001');
 
       final eventResult = await apiClient.getEvent(eventID);
       expect(eventResult, isA<Result>());
