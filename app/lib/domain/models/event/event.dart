@@ -66,7 +66,7 @@ class Event {
 
     final statusJSON = json['status'];
 
-    final locationJSON = json['location'];
+    final locationJSON = List<double>.from(json['location']);
     final location = LatLngJson.fromJson(locationJSON);
 
     final patientsJSON = List<Map<String, dynamic>>.from(json['patients']);
@@ -85,7 +85,7 @@ class Event {
 
       final category = eventStatus.category;
       final description = eventStatus.description;
-      late final NOC? noc;
+      NOC? noc;
       if (category != null) {
         final priority = eventStatus.priority;
         if (category.priority != priority) {
