@@ -95,7 +95,9 @@ class ApiClient {
         );
       }
     } on Exception catch (error) {
-      return Result.error(error);
+      return Result.error(
+        http.ClientException('Failed to fetch event - got error $error'),
+      );
     } finally {
       client.close();
     }
