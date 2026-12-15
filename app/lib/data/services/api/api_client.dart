@@ -42,74 +42,6 @@ class ApiClient {
 
   /// Example response:
   /// ```json
-  /// [
-  ///     {
-  ///         "id": "S202612150001",
-  ///         "noc": {
-  ///             "category": 3,
-  ///             "priority": 2,
-  ///             "description": "Fall, Injuries unknown"
-  ///         },
-  ///         "status": {
-  ///             "category": 3,
-  ///             "priority": 2,
-  ///             "description": "Fall, Injuries unknown"
-  ///         },
-  ///         "location": [
-  ///             51.748863260384894,
-  ///             -1.261667647754695
-  ///         ],
-  ///         "address": {
-  ///             "flatNumberOrName": "Next",
-  ///             "buildingName": "Westgate Shopping Centre",
-  ///             "townOrCity": "Oxford"
-  ///         },
-  ///         "assignedUnits": [],
-  ///         "patients": [],
-  ///         "category": 3
-  ///     }
-  /// ]
-  /// ```
-  Future<Result<List<Event>>> getAllEvents() async {
-    try {
-      final path = '/event';
-      final url = Uri.https('$_host:$_port$path');
-
-      final response = await http.get(
-        url,
-        headers: {'Accept': 'application/json'},
-      );
-
-      if (response.statusCode == 200) {
-        // If the server did return a 200 OK response,
-        // then parse the JSON.
-        final eventsJSON =
-            jsonDecode(response.body) as List<Map<String, dynamic>>;
-        final events = eventsJSON
-            .map((Map<String, dynamic> eventJSON) => Event.fromJson(eventJSON))
-            .toList();
-        return Result<List<Event>>.ok(events);
-      } else {
-        // If the server did not return a 200 OK response,
-        // then throw an exception.
-        return Result.error(
-          http.ClientException(
-            'Failed to fetch events - got status code ${response.statusCode} '
-            'and body:\n${parseBodyMap(response)}',
-          ),
-        );
-      }
-    } on Exception catch (error) {
-      return Result.error(
-        http.ClientException('Failed to fetch events - got error $error'),
-      );
-    } finally {
-      client.close();
-    }
-  }
-
-  /// Example response:
-  /// ```json
   /// {
   ///     "id": "S202612080001",
   ///     "noc": {
@@ -163,6 +95,74 @@ class ApiClient {
     } on Exception catch (error) {
       return Result.error(
         http.ClientException('Failed to fetch event - got error $error'),
+      );
+    } finally {
+      client.close();
+    }
+  }
+
+  /// Example response:
+  /// ```json
+  /// [
+  ///     {
+  ///         "id": "S202612150001",
+  ///         "noc": {
+  ///             "category": 3,
+  ///             "priority": 2,
+  ///             "description": "Fall, Injuries unknown"
+  ///         },
+  ///         "status": {
+  ///             "category": 3,
+  ///             "priority": 2,
+  ///             "description": "Fall, Injuries unknown"
+  ///         },
+  ///         "location": [
+  ///             51.748863260384894,
+  ///             -1.261667647754695
+  ///         ],
+  ///         "address": {
+  ///             "flatNumberOrName": "Next",
+  ///             "buildingName": "Westgate Shopping Centre",
+  ///             "townOrCity": "Oxford"
+  ///         },
+  ///         "assignedUnits": [],
+  ///         "patients": [],
+  ///         "category": 3
+  ///     }
+  /// ]
+  /// ```
+  Future<Result<List<Event>>> getEvents() async {
+    try {
+      final path = '/event';
+      final url = Uri.https('$_host:$_port$path');
+
+      final response = await http.get(
+        url,
+        headers: {'Accept': 'application/json'},
+      );
+
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+        final eventsJSON =
+            jsonDecode(response.body) as List<Map<String, dynamic>>;
+        final events = eventsJSON
+            .map((Map<String, dynamic> eventJSON) => Event.fromJson(eventJSON))
+            .toList();
+        return Result<List<Event>>.ok(events);
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        return Result.error(
+          http.ClientException(
+            'Failed to fetch events - got status code ${response.statusCode} '
+            'and body:\n${parseBodyMap(response)}',
+          ),
+        );
+      }
+    } on Exception catch (error) {
+      return Result.error(
+        http.ClientException('Failed to fetch events - got error $error'),
       );
     } finally {
       client.close();
