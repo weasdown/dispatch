@@ -43,7 +43,7 @@ class ApiClient {
   /// Example response:
   /// ```json
   /// {
-  ///     "id": "S202612080001",
+  ///     "id": "S2612080001",
   ///     "noc": {
   ///         "category": 3,
   ///         "priority": 2,
@@ -105,7 +105,7 @@ class ApiClient {
   /// ```json
   /// [
   ///     {
-  ///         "id": "S202612150001",
+  ///         "id": "S2612150001",
   ///         "noc": {
   ///             "category": 3,
   ///             "priority": 2,
