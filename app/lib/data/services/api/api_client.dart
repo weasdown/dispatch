@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:logging/logging.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../../domain/models/event/event.dart';
@@ -170,6 +171,8 @@ class ApiClient {
   }
 
   final String _host;
+
+  Logger get _log => Logger('ApiClient');
 
   final int _port;
 
