@@ -7,6 +7,7 @@ import 'package:test/test.dart';
 void main() {
   // final server = DispatchServer(); // FIXME complete issue #88 first
 
+  // TODO: add a way to reset the server's events back to a known state for each test. Will need a new reset endpoint on server that must only be used for testing, or stop the server at the end of each test.
   late ApiClient apiClient;
   setUp(() async {
     apiClient = ApiClient(
