@@ -79,7 +79,9 @@ class ApiClient {
       if (response.statusCode == 200) {
         // If the server did return a 200 OK response,
         // then parse the JSON.
-        final event = Event.fromJson(parseBodyMap(response));
+        late final Event event;
+        event = Event.fromJson(parseBodyMap(response));
+
         return Result<Event>.ok(event);
       } else {
         // If the server did not return a 200 OK response,
@@ -130,10 +132,11 @@ class ApiClient {
   /// ]
   /// ```
   Future<Result<List<Event>>> getEvents() async {
+    late http.Response response;
     try {
       final url = _urlWithPath('/event');
 
-      final response = await http.get(
+      response = await http.get(
         url,
         headers: _withAuthHeader({'Accept': 'application/json'}),
       );
@@ -141,8 +144,9 @@ class ApiClient {
       if (response.statusCode == 200) {
         // If the server did return a 200 OK response,
         // then parse the JSON.
-        final eventsJSON =
-            jsonDecode(response.body) as List<Map<String, dynamic>>;
+        final eventsJSON = List<Map<String, dynamic>>.from(
+          jsonDecode(response.body),
+        );
         final events = eventsJSON
             .map((Map<String, dynamic> eventJSON) => Event.fromJson(eventJSON))
             .toList();
