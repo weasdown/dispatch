@@ -71,6 +71,7 @@ class ApiClient {
     try {
       final url = _urlWithPath('/event/$id');
 
+      _log.fine('Sending GET request to $url');
       final response = await http.get(
         url,
         headers: _withAuthHeader({'Accept': 'application/json'}),
@@ -93,6 +94,7 @@ class ApiClient {
         );
       }
     } on Exception catch (error) {
+      _log.info('Got error: $error');
       return Result.error(
         http.ClientException('Failed to fetch event - got error $error'),
       );
@@ -155,6 +157,7 @@ class ApiClient {
       } else {
         // If the server did not return a 200 OK response,
         // then throw an exception.
+        _log.finer('Got status code ${response.statusCode}');
         return Result.error(
           http.ClientException(
             'Failed to fetch events - got status code ${response.statusCode} '
@@ -163,6 +166,7 @@ class ApiClient {
         );
       }
     } on Exception catch (error) {
+      _log.info('Got error: $error');
       return Result.error(
         http.ClientException(
           'Failed to fetch events - got status code ${response.statusCode}, error $error',
@@ -175,7 +179,14 @@ class ApiClient {
 
   final String _host;
 
-  Logger get _log => Logger('ApiClient');
+  Logger get _log {
+    final log = Logger('ApiClient');
+    log.onRecord.listen(
+      // ignore: avoid_print
+      (LogRecord r) => print("${r.loggerName} ${r.level} ${r.message}"),
+    );
+    return log;
+  }
 
   final int _port;
 
