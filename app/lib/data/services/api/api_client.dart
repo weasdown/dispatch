@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dispatch_server/dispatch_server.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -13,14 +14,8 @@ typedef AuthHeaderProvider = String? Function();
 typedef RequestHeaders = Map<String, String>?;
 
 class ApiClient {
-  ApiClient({required this.client, required this._host, required this._port});
-
-  Future<void> _authHeader(RequestHeaders headers) async {
-    final header = _authHeaderProvider?.call();
-    if ((header != null) && (headers != null)) {
-      headers["authorization"] = header;
-    }
-  }
+  ApiClient({required this.client, required this._host, required this._port})
+    : _authHeaderProvider = _getBearerToken;
 
   AuthHeaderProvider? _authHeaderProvider;
 
@@ -40,6 +35,9 @@ class ApiClient {
     _channel = WebSocketChannel.connect(_channelUri);
     return channel!;
   }
+
+  // FIXME fix adding of bearer token to requests
+  static String? _getBearerToken() => 'Bearer ${Constants.token}';
 
   /// Example response:
   /// ```json
@@ -181,6 +179,16 @@ class ApiClient {
   void get requestEvents => channel!.sink.add('events');
 
   void get requestUnits => channel!.sink.add('units');
+
+  Map<String, String>? _withAuthHeader(Map<String, String> headers) {
+    final authHeader = _authHeaderProvider?.call();
+    if (authHeader != null) {
+      headers['Authorization'] = authHeader;
+    } else {
+      throw ArgumentError.notNull('authHeader');
+    }
+    return headers;
+  }
 }
 
 T parseBody<T>(http.Response response) => jsonDecode(response.body) as T;
