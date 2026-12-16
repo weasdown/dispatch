@@ -456,9 +456,16 @@ class EventID implements Comparable<EventID> {
   }
 
   @override
+  bool operator ==(Object other) =>
+      (other is EventID) && (other.date.date == date.date) && (other.id == id);
+
+  @override
   int compareTo(EventID other) => _numberPart.compareTo(other._numberPart);
 
   final DateTime date;
+
+  @override
+  int get hashCode => Object.hash(date, id);
 
   /// Sequential value that, with the [date], uniquely identifies this ID.
   final int id;
@@ -494,5 +501,12 @@ class EventID implements Comparable<EventID> {
     if (!id.startsWith("S")) {
       throw ArgumentError.value(id, "id", "must start with S");
     }
+  }
+}
+
+extension GetDate on DateTime {
+  /// Returns a DateTime for the current day, with the time parts set to zero.
+  DateTime get date {
+    return DateTime(year, month, day);
   }
 }
