@@ -16,7 +16,7 @@ import '../repositories/event/event_repository_local.dart';
 class LocalDataService {
   LocalDataService()
     : _events = _defaultEvents,
-      _units = _DefaultUnits._defaultUnits,
+      _units = DefaultUnits._defaultUnits,
       _crewMembers = _defaultCrewMembers {
     _setInitialUnitStatuses();
   }
@@ -222,20 +222,20 @@ class LocalDataService {
 
   void _setInitialUnitStatuses() {
     // Make some units available.
-    getUnit(_DefaultUnits.nf159)?.updateStatus(newStatus: UnitStatus.am);
-    getUnit(_DefaultUnits.nd027)?.updateStatus(newStatus: UnitStatus.ab);
-    getUnit(_DefaultUnits.nt431)?.updateStatus(newStatus: UnitStatus.ab);
-    getUnit(_DefaultUnits.hm24)?.updateStatus(newStatus: UnitStatus.ab);
-    getUnit(_DefaultUnits.na136)?.updateStatus(newStatus: UnitStatus.vc);
+    getUnit(DefaultUnits.nf159)?.updateStatus(newStatus: UnitStatus.am);
+    getUnit(DefaultUnits.nd027)?.updateStatus(newStatus: UnitStatus.ab);
+    getUnit(DefaultUnits.nt431)?.updateStatus(newStatus: UnitStatus.ab);
+    getUnit(DefaultUnits.hm24)?.updateStatus(newStatus: UnitStatus.ab);
+    getUnit(DefaultUnits.na136)?.updateStatus(newStatus: UnitStatus.vc);
 
     // Assign some units to events.
-    getUnit(_DefaultUnits.na283)
+    getUnit(DefaultUnits.na283)
         ?.assignToEvent(event: getEventByID('3129')!, status: UnitStatus.as);
-    getUnit(_DefaultUnits.na402)
+    getUnit(DefaultUnits.na402)
         ?.assignToEvent(event: getEventByID('3126')!, status: UnitStatus.mo);
-    getUnit(_DefaultUnits.nr154)
+    getUnit(DefaultUnits.nr154)
         ?.assignToEvent(event: getEventByID('3128')!, status: UnitStatus.as);
-    getUnit(_DefaultUnits.na172)
+    getUnit(DefaultUnits.na172)
         ?.assignToEvent(event: getEventByID('3130')!, status: UnitStatus.mo);
   }
 }
@@ -243,7 +243,7 @@ class LocalDataService {
 DateTime _todayAtTime({required int hour, int? minute}) =>
     DateTime.now().copyWith(hour: hour, minute: minute ?? 0);
 
-interface class _DefaultUnits {
+interface class DefaultUnits {
   static Unit get na136 => Unit(
     callsign: 'NA136',
     location: LatLng(
@@ -321,15 +321,15 @@ interface class _DefaultUnits {
 
   /// A default list of units.
   static List<Unit> get _defaultUnits => [
-    _DefaultUnits.na136,
-    _DefaultUnits.na402,
-    _DefaultUnits.na283,
-    _DefaultUnits.na172,
-    _DefaultUnits.nf159,
-    _DefaultUnits.nr154,
-    _DefaultUnits.nd027,
-    _DefaultUnits.nt431,
-    _DefaultUnits.hm24,
+    DefaultUnits.na136,
+    DefaultUnits.na402,
+    DefaultUnits.na283,
+    DefaultUnits.na172,
+    DefaultUnits.nf159,
+    DefaultUnits.nr154,
+    DefaultUnits.nd027,
+    DefaultUnits.nt431,
+    DefaultUnits.hm24,
   ];
 }
 
