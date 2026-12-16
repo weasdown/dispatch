@@ -136,6 +136,7 @@ class ApiClient {
     try {
       final url = _urlWithPath('/event');
 
+      _log.fine('Sending GET request to $url');
       response = await http.get(
         url,
         headers: _withAuthHeader({'Accept': 'application/json'}),
@@ -163,7 +164,9 @@ class ApiClient {
       }
     } on Exception catch (error) {
       return Result.error(
-        http.ClientException('Failed to fetch events - got error $error'),
+        http.ClientException(
+          'Failed to fetch events - got status code ${response.statusCode}, error $error',
+        ),
       );
     } finally {
       client.close();
