@@ -39,6 +39,10 @@ void main() {
       final eventsResult = await apiClient.getEvents();
       expect(eventsResult, isA<Result>());
       expect(eventsResult, isA<Result<List<Event>>>());
+      expect(eventsResult, isA<Ok<List<Event>>>());
+
+      final events = (eventsResult as Ok<List<Event>>).value;
+      expect(events.length, 7);
     });
   });
 }
