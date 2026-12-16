@@ -1,9 +1,7 @@
 import 'dart:convert';
 
+import 'package:dispatch/data/services/local_data_service.dart';
 import 'package:dispatch/domain/models/event/event.dart';
-import 'package:dispatch/domain/models/event/noc.dart';
-import 'package:dispatch/domain/models/location/address.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
@@ -13,27 +11,13 @@ import 'api.dart';
 
 /// Allows the user to create and update events.
 class EventApi extends Api {
-  EventApi() {
-    // Create a default event
-    _events.add(
-      Event.withNOC(
-        id: EventID(id: nextIDNum),
-        address: Address(
-          flatNumberOrName: 'Next',
-          buildingName: 'Westgate Shopping Centre',
-          townOrCity: 'Oxford',
-        ),
-        location: LatLng(51.748863260384894, -1.261667647754695),
-        noc: Cat3NOC.fallInjuriesUnknown(),
-      ),
-    );
-  }
+  EventApi();
 
   int _currentIDNum = 0;
 
   // TODO convert to storing events in a SQL database.
   /// Events are kept in memory for demo purposes.
-  final List<Event> _events = List.empty(growable: true);
+  final List<Event> _events = DefaultEvents.allDefaults;
 
   /// Used to generate IDs for events.
   int get nextIDNum {
