@@ -69,8 +69,7 @@ class ApiClient {
   /// ```
   Future<Result<Event>> getEvent(EventID id) async {
     try {
-      final path = '/event/$id';
-      final url = Uri.https('$_host:$_port$path');
+      final url = _urlWithPath('/event/$id');
 
       final response = await http.get(
         url,
@@ -132,8 +131,7 @@ class ApiClient {
   /// ```
   Future<Result<List<Event>>> getEvents() async {
     try {
-      final path = '/event';
-      final url = Uri.https('$_host:$_port$path');
+      final url = _urlWithPath('/event');
 
       final response = await http.get(
         url,
@@ -179,6 +177,10 @@ class ApiClient {
   void get requestEvents => channel!.sink.add('events');
 
   void get requestUnits => channel!.sink.add('units');
+
+  // TODO convert to HTTPS once supported by server.
+  /// Returns an HTTP URL for the server endpoint with the given [path].
+  Uri _urlWithPath(String path) => Uri.http('$_host:$_port', path);
 
   Map<String, String>? _withAuthHeader(Map<String, String> headers) {
     final authHeader = _authHeaderProvider?.call();
