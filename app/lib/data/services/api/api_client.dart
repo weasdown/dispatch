@@ -73,7 +73,7 @@ class ApiClient {
 
       final response = await http.get(
         url,
-        headers: {'Accept': 'application/json'},
+        headers: _withAuthHeader({'Accept': 'application/json'}),
       );
 
       if (response.statusCode == 200) {
@@ -135,7 +135,7 @@ class ApiClient {
 
       final response = await http.get(
         url,
-        headers: {'Accept': 'application/json'},
+        headers: _withAuthHeader({'Accept': 'application/json'}),
       );
 
       if (response.statusCode == 200) {
