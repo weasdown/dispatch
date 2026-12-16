@@ -21,14 +21,16 @@ void main() {
 
   group('getEvent', () {
     test('Valid id', () async {
-      final eventID = EventID.fromString('S2612080001');
+      final expectID = EventID(id: 3130);
 
-      final eventResult = await apiClient.getEvent(eventID);
+      final eventResult = await apiClient.getEvent(EventID(id: 3130));
       expect(eventResult, isA<Result>());
       expect(eventResult, isA<Result<Event>>());
+      expect(eventResult, isA<Ok<Event>>());
 
-      expect(eventID.date, DateTime(2026, 12, 8));
-      expect(eventID.id, 1234);
+      final event = (eventResult as Ok<Event>).value;
+      final actualID = event.id;
+      expect(actualID, equals(expectID));
     });
   });
 
