@@ -24,7 +24,7 @@ class LocalDataService {
   List<CrewMember> get crewMembers => _crewMembers;
   final List<CrewMember> _crewMembers;
 
-  Event get defaultC1 => _DefaultEvents._defaultC1;
+  Event get defaultC1 => DefaultEvents._defaultC1;
 
   /// A default list of crew members who can be crewed on units.
   static List<CrewMember> get _defaultCrewMembers {
@@ -73,59 +73,7 @@ class LocalDataService {
   }
 
   /// A default list of events.
-  static List<Event> get _defaultEvents {
-    List<Event> defaults = [
-      Event.withNOC(
-        id: EventID(id: 3130),
-        address: Address(
-          flatNumberOrName: 'Next',
-          buildingName: 'Westgate Shopping Centre',
-          townOrCity: 'Oxford',
-        ),
-        location: LatLng(51.748863260384894, -1.261667647754695),
-        noc: Cat3NOC.fallInjuriesUnknown(),
-      ),
-      _DefaultEvents._greenwayC1,
-      Event.preAlert(
-        id: EventID(id: 3120),
-        address: Address(buildingName: 'Sainsbury\'s Kidlington'),
-        location: LatLng(51.80902234666047, -1.2775596525947042),
-      ),
-      Event.preAlert(
-        id: EventID(id: 3121),
-        address: Address(
-          buildingNumber: '47',
-          street: 'Hamble Drive',
-          townOrCity: 'Abingdon',
-        ),
-        location: LatLng(51.68256903771005, -1.2649875925459515),
-      ),
-      Event.withNOC(
-        id: EventID(id: 3129),
-        address: Address(buildingName: 'Carfax Tower', townOrCity: 'Oxford'),
-        location: LatLng(51.752171158042344, -1.2581330894939455),
-        noc: Cat2NOC.c2Stabbing(),
-      ),
-      Event.withNOC(
-        id: EventID(id: 3126),
-        address: Address(
-          buildingNumber: '25',
-          street: 'Old Union Way',
-          townOrCity: 'Thame',
-        ),
-        location: LatLng(51.75068849682342, -0.9859928066375558),
-        noc: Cat4NOC.medicalMinor(),
-      ),
-      Event.withNOC(
-        id: EventID(id: 3128),
-        address: Address(buildingName: 'Thatcham Station'),
-        location: LatLng(51.393901, -1.242779),
-        noc: Cat4NOC.mentalHealth(),
-      ),
-    ];
-
-    return defaults;
-  }
+  static List<Event> get _defaultEvents => DefaultEvents.allDefaults;
 
   static final Patient _defaultPatient = Patient(name: 'Joe Bloggs');
 
@@ -385,7 +333,7 @@ interface class _DefaultUnits {
   ];
 }
 
-interface class _DefaultEvents {
+interface class DefaultEvents {
   static Event get _defaultC1 => Event.withNOC(
     id: EventID(id: 1025),
     address: Address(county: 'Oxfordshire'),
@@ -435,4 +383,54 @@ interface class _DefaultEvents {
     // ..dispatchUnit(DefaultUnits.nt431())
     ;
   }
+
+  static List<Event> get allDefaults => [
+    Event.withNOC(
+      id: EventID(id: 3130),
+      address: Address(
+        flatNumberOrName: 'Next',
+        buildingName: 'Westgate Shopping Centre',
+        townOrCity: 'Oxford',
+      ),
+      location: LatLng(51.748863260384894, -1.261667647754695),
+      noc: Cat3NOC.fallInjuriesUnknown(),
+    ),
+    DefaultEvents._greenwayC1,
+    Event.preAlert(
+      id: EventID(id: 3120),
+      address: Address(buildingName: 'Sainsbury\'s Kidlington'),
+      location: LatLng(51.80902234666047, -1.2775596525947042),
+    ),
+    Event.preAlert(
+      id: EventID(id: 3121),
+      address: Address(
+        buildingNumber: '47',
+        street: 'Hamble Drive',
+        townOrCity: 'Abingdon',
+      ),
+      location: LatLng(51.68256903771005, -1.2649875925459515),
+    ),
+    Event.withNOC(
+      id: EventID(id: 3129),
+      address: Address(buildingName: 'Carfax Tower', townOrCity: 'Oxford'),
+      location: LatLng(51.752171158042344, -1.2581330894939455),
+      noc: Cat2NOC.c2Stabbing(),
+    ),
+    Event.withNOC(
+      id: EventID(id: 3126),
+      address: Address(
+        buildingNumber: '25',
+        street: 'Old Union Way',
+        townOrCity: 'Thame',
+      ),
+      location: LatLng(51.75068849682342, -0.9859928066375558),
+      noc: Cat4NOC.medicalMinor(),
+    ),
+    Event.withNOC(
+      id: EventID(id: 3128),
+      address: Address(buildingName: 'Thatcham Station'),
+      location: LatLng(51.393901, -1.242779),
+      noc: Cat4NOC.mentalHealth(),
+    ),
+  ];
 }
