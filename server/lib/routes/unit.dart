@@ -1,10 +1,10 @@
 import 'dart:convert';
 
+import 'package:dispatch/data/services/local_data_service.dart';
 import 'package:dispatch/domain/models/unit/unit.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
-import '../config/assets.dart';
 import '../config/constants.dart';
 import '../model/json_response.dart';
 import 'api.dart';
@@ -107,5 +107,6 @@ class UnitApi extends Api {
   bool _unitInDatabase(String callsign) =>
       _units.where((Unit dbUnit) => dbUnit.callsign == callsign).isNotEmpty;
 
-  final List<Unit> _units = Assets.units;
+  // TODO convert to storing units in a SQL database.
+  final List<Unit> _units = DefaultUnits.allDefaults;
 }

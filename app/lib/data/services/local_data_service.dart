@@ -244,6 +244,18 @@ DateTime _todayAtTime({required int hour, int? minute}) =>
     DateTime.now().copyWith(hour: hour, minute: minute ?? 0);
 
 interface class DefaultUnits {
+  static List<Unit> get allDefaults => [
+    na136,
+    na402,
+    na283,
+    na172,
+    nf159,
+    nr154,
+    nd027,
+    nt431,
+    hm24,
+  ];
+
   static Unit get na136 => Unit(
     callsign: 'NA136',
     location: LatLng(
