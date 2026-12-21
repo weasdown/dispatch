@@ -13,7 +13,7 @@ typedef AuthHeaderProvider = String? Function();
 
 typedef RequestHeaders = Map<String, String>?;
 
-class ApiClient {
+final class ApiClient {
   ApiClient({required this.client, required this._host, required this._port})
     : _authHeaderProvider = _getBearerToken;
 
