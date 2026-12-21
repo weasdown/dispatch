@@ -1,6 +1,7 @@
 import 'package:dispatch/domain/models/event/category.dart';
 import 'package:dispatch/domain/models/event/event.dart';
 import 'package:dispatch/domain/models/event/status.dart';
+import 'package:dispatch/domain/models/unit/unit.dart';
 
 sealed class SearchFilters<T extends Object> {
   List<T> filter(List<T> items);
@@ -45,4 +46,20 @@ final class EventSearchFilters extends SearchFilters<Event> {
 
     return items;
   }
+}
+
+final class UnitSearchFilters extends SearchFilters<Unit> {
+  @override
+  List<Unit> filter(List<Unit> items) {
+    // TODO: implement filter
+    throw UnimplementedError(
+      'UnitSearchFilters.filter() is not yet implemented',
+    );
+  }
+
+  @override
+  // TODO: implement isNoOp
+  bool get isNoOp => throw UnimplementedError(
+    'UnitSearchFilters.isNoOp is not yet implemented',
+  );
 }
