@@ -165,7 +165,7 @@ class Unit {
 
   UnitHistoryEntry get _latestHistoryEntry => _history.last;
 
-  final _log = Logger('Unit')..level = Level.ALL;
+  final _log = Logger('Unit');
 
   List<UnitHistoryEntry> get history => _history;
   final List<UnitHistoryEntry> _history = List.empty(growable: true);
