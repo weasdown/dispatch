@@ -39,6 +39,9 @@ class ApiClient {
   // FIXME fix adding of bearer token to requests
   static String? _getBearerToken() => 'Bearer ${Constants.token}';
 
+  /// Gets a single [Event] by its [Event.id].
+  /// The full event ID must be given, e.g. `S2612080001`. This avoids any ambiguity between events across different days with the same last four digits.
+  ///
   /// Example response:
   /// ```json
   /// {
@@ -103,6 +106,10 @@ class ApiClient {
     }
   }
 
+  // TODO add query parameter search filters for certain nodes, event types, priorities.
+  /// Gets all [Event]s.
+  /// If search filters are provided using query parameters, only events matching the filters will be returned.
+  ///
   /// Example response:
   /// ```json
   /// [
