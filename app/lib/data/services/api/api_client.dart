@@ -172,9 +172,11 @@ final class ApiClient {
   ///     ]
   /// }
   /// ```
-  Future<Result<Unit>> getUnit(String callsign) async {
-    throw UnimplementedError('ApiClient.getUnit() is not yet implemented.');
-  }
+  Future<Result<Unit>> getUnit(String callsign) async => _get<Unit>(
+    '/unit/$callsign',
+    'unit',
+    (http.Response response) => Unit.fromJson(parseBodyMap(response)),
+  );
 
   // TODO add query parameter search filters for only logged on units, or certain unit types or nodes.
   /// Gets all known [Unit]s (whether logged on or not).
@@ -200,9 +202,14 @@ final class ApiClient {
   ///     }
   /// ]
   /// ```
-  Future<Result<List<Unit>>> getUnits() async {
-    throw UnimplementedError('ApiClient.getUnits() is not yet implemented.');
-  }
+  Future<Result<List<Unit>>> getUnits() async => _get<List<Unit>>(
+    '/unit',
+    'units',
+    (http.Response response) =>
+        List<Map<String, dynamic>>.from(jsonDecode(response.body))
+            .map((Map<String, dynamic> unitJSON) => Unit.fromJson(unitJSON))
+            .toList(),
+  );
 
   final String _host;
 
