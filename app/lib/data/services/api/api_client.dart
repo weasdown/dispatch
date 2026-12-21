@@ -37,6 +37,45 @@ final class ApiClient {
     return channel!;
   }
 
+  Map<String, String>? get _defaultHeaders =>
+      _withAuthHeader({'Accept': 'application/json'});
+
+  Future<Result<T>> _get<T extends Object>(
+    String path,
+    String itemType,
+    T Function(http.Response) fromJson,
+  ) async {
+    try {
+      final url = _urlWithPath(path);
+
+      _log.fine('Sending GET request to $url');
+      final response = await client.get(url, headers: _defaultHeaders);
+
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+
+        return Result<T>.ok(fromJson(response));
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        return Result.error(
+          http.ClientException(
+            'Failed to fetch $itemType - got status code ${response.statusCode} '
+            'and body:\n${parseBodyMap(response)}',
+          ),
+        );
+      }
+    } on Exception catch (error) {
+      _log.info('Got error: $error');
+      return Result.error(
+        http.ClientException('Failed to fetch $itemType - got error $error '),
+      );
+    } finally {
+      client.close();
+    }
+  }
+
   // FIXME fix adding of bearer token to requests
   static String? _getBearerToken() => 'Bearer ${Constants.token}';
 
@@ -71,41 +110,11 @@ final class ApiClient {
   ///     "category": 3
   /// }
   /// ```
-  Future<Result<Event>> getEvent(EventID id) async {
-    try {
-      final url = _urlWithPath('/event/$id');
-
-      _log.fine('Sending GET request to $url');
-      final response = await http.get(
-        url,
-        headers: _withAuthHeader({'Accept': 'application/json'}),
-      );
-
-      if (response.statusCode == 200) {
-        // If the server did return a 200 OK response,
-        // then parse the JSON.
-        late final Event event;
-        event = Event.fromJson(parseBodyMap(response));
-
-        return Result<Event>.ok(event);
-      } else {
-        // If the server did not return a 200 OK response,
-        // then throw an exception.
-        return Result.error(
-          http.ClientException(
-            'Failed to fetch event - got status code ${response.statusCode}',
-          ),
-        );
-      }
-    } on Exception catch (error) {
-      _log.info('Got error: $error');
-      return Result.error(
-        http.ClientException('Failed to fetch event - got error $error'),
-      );
-    } finally {
-      client.close();
-    }
-  }
+  Future<Result<Event>> getEvent(EventID id) async => _get(
+    '/event/$id',
+    'event',
+    (http.Response response) => Event.fromJson(parseBodyMap(response)),
+  );
 
   // TODO add query parameter search filters for certain nodes, event types, priorities.
   /// Gets all [Event]s.
@@ -141,49 +150,14 @@ final class ApiClient {
   ///     }
   /// ]
   /// ```
-  Future<Result<List<Event>>> getEvents() async {
-    late http.Response response;
-    try {
-      final url = _urlWithPath('/event');
-
-      _log.fine('Sending GET request to $url');
-      response = await http.get(
-        url,
-        headers: _withAuthHeader({'Accept': 'application/json'}),
-      );
-
-      if (response.statusCode == 200) {
-        // If the server did return a 200 OK response,
-        // then parse the JSON.
-        final eventsJSON = List<Map<String, dynamic>>.from(
-          jsonDecode(response.body),
-        );
-        final events = eventsJSON
+  Future<Result<List<Event>>> getEvents() async => _get<List<Event>>(
+    '/event',
+    'events',
+    (http.Response response) =>
+        List<Map<String, dynamic>>.from(jsonDecode(response.body))
             .map((Map<String, dynamic> eventJSON) => Event.fromJson(eventJSON))
-            .toList();
-        return Result<List<Event>>.ok(events);
-      } else {
-        // If the server did not return a 200 OK response,
-        // then throw an exception.
-        _log.finer('Got status code ${response.statusCode}');
-        return Result.error(
-          http.ClientException(
-            'Failed to fetch events - got status code ${response.statusCode} '
-            'and body:\n${parseBodyMap(response)}',
-          ),
-        );
-      }
-    } on Exception catch (error) {
-      _log.info('Got error: $error');
-      return Result.error(
-        http.ClientException(
-          'Failed to fetch events - got status code ${response.statusCode}, error $error',
-        ),
-      );
-    } finally {
-      client.close();
-    }
-  }
+            .toList(),
+  );
 
   /// Gets a single [Unit] by its [Unit.callsign].
   ///
