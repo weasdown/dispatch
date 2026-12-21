@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dispatch/domain/models/unit/unit.dart';
 import 'package:dispatch_server/dispatch_server.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
@@ -182,6 +183,51 @@ final class ApiClient {
     } finally {
       client.close();
     }
+  }
+
+  /// Gets a single [Unit] by its [Unit.callsign].
+  ///
+  /// Example response:
+  /// ```json
+  /// {
+  ///     "callsign": "NA136",
+  ///     "vehicleType": "DCA",
+  ///     "location": [
+  ///         51.599550017653954,
+  ///         -1.3546660181648091
+  ///     ]
+  /// }
+  /// ```
+  Future<Result<Unit>> getUnit(String callsign) async {
+    throw UnimplementedError('ApiClient.getUnit() is not yet implemented.');
+  }
+
+  // TODO add query parameter search filters for only logged on units, or certain unit types or nodes.
+  /// Gets all known [Unit]s (whether logged on or not).
+  ///
+  /// Example response:
+  /// ```json
+  /// [
+  ///     {
+  ///         "callsign": "NA136",
+  ///         "vehicleType": "DCA",
+  ///         "location": [
+  ///             51.599550017653954,
+  ///             -1.3546660181648091
+  ///         ]
+  ///     },
+  ///     {
+  ///         "callsign": "NA206",
+  ///         "vehicleType": "DCA",
+  ///         "location": [
+  ///             51.599550017653954,
+  ///             -1.3546660181648091
+  ///         ]
+  ///     }
+  /// ]
+  /// ```
+  Future<Result<List<Unit>>> getUnits() async {
+    throw UnimplementedError('ApiClient.getUnits() is not yet implemented.');
   }
 
   final String _host;
