@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:dispatch_server/auth_server.dart';
 import 'package:dispatch_server/middleware/auth.dart';
 import 'package:dispatch_server/middleware/logger.dart';
 import 'package:dispatch_server/routes/event.dart';
@@ -19,9 +18,6 @@ final _router = Router()
 void main(List<String> args) async {
   final log = getLogger('root');
 
-  final authServer = AuthServer();
-  await authServer.serve();
-
   // Use any available host or container IP (usually `0.0.0.0`).
   final ip = InternetAddress.anyIPv4;
 
@@ -33,8 +29,10 @@ void main(List<String> args) async {
 
   // For running in containers, we respect the PORT environment variable.
   log.info('Starting server...');
-  final port = int.parse(Platform.environment['PORT'] ?? '8080');
+  final port = int.parse(Platform.environment['PORT'] ?? '1234');
   log.finer('Using port $port for server');
+
+  // Start main API server.
   final server = await serve(handler, ip, port);
   log.info(
     'Server listening ${ip == InternetAddress.anyIPv4 ? 'for any IPv4 address ' : ''}on port ${server.port}',

@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="auth_server.dart" type="DartCommandLineRunConfigurationType" factoryName="Dart Command Line Application">
+    <option name="arguments" value="-a &quot;https://127.0.0.1:9876&quot; -p 4321" />
+    <option name="envs">
+      <entry key="AUTH_PORT" value="4321" />
+    </option>
+    <option name="filePath" value="$PROJECT_DIR$/server/bin/auth_server.dart" />
+    <method v="2" />
+  </configuration>
+</component>

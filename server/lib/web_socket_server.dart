@@ -54,8 +54,8 @@ class WebSocketServer {
       }
 
       // Send the response back to the sender.
-      Map<String, dynamic> messageToReply = {key: response};
-      String messageJSON = json.encode(messageToReply);
+      final messageToReply = {key: response};
+      final messageJSON = json.encode(messageToReply);
       webSocket.sink.add(messageJSON);
       print('Replied with: $messageJSON');
     });

@@ -28,7 +28,7 @@ class UnitApi extends Api {
           .firstOrNull;
 
       if (unit == null) {
-        return Response.notFound('Invalid callsign');
+        return Response.notFound('Callsign $callsign not found');
       }
 
       return JsonResponse.ok(unit);

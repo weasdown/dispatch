@@ -125,7 +125,7 @@ class SingleEventScreenViewModel extends ChangeNotifier {
     _patientEdited = true;
   }
 
-  /// [True] if the event is in Update.
+  /// `true` if the event is in `Update` ([EventMode.update]), otherwise `false`.
   bool get eventLocked => eventMode == .update;
 
   EventMode get eventMode => _eventMode;
