@@ -196,6 +196,14 @@ final class ApiClient {
 
   final int _port;
 
+  /// Sends an HTTP POST request to the specified endpoint path then converts
+  /// the esponse from a JSON to a [T] using [fromJson].
+  Future<Result<T>> _post<T extends Object>(
+    String path,
+    String itemType,
+    T Function(http.Response) fromJson,
+  ) async => _sendRequest(HttpMethod.post, path, itemType, fromJson);
+
   /// Sends an HTTP request of the specified type to the specified endpoint path,
   /// then converts the esponse from a JSON to a [T] using [fromJson].
   Future<Result<T>> _sendRequest<T extends Object>(
