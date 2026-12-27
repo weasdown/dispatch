@@ -11,6 +11,7 @@ import 'api.dart';
 
 /// Allows the user to create and update units.
 class UnitApi extends Api {
+  /// Holds endpoints for the [UnitApi].
   @override
   Router get router {
     final router = Router();

@@ -25,6 +25,7 @@ class EventApi extends Api {
     return _currentIDNum;
   }
 
+  /// Holds endpoints for the [EventApi].
   @override
   Router get router {
     final router = Router();
