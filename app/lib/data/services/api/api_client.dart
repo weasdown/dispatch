@@ -194,6 +194,14 @@ final class ApiClient {
     return log;
   }
 
+  /// Sends an HTTP PATCH request to the specified endpoint path then converts
+  /// the esponse from a JSON to a [T] using [fromJson].
+  Future<Result<T>> _patch<T extends Object>(
+    String path,
+    String itemType,
+    T Function(http.Response) fromJson,
+  ) async => _sendRequest(HttpMethod.patch, path, itemType, fromJson);
+
   final int _port;
 
   /// Sends an HTTP POST request to the specified endpoint path then converts
