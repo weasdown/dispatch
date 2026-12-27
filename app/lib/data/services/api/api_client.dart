@@ -40,6 +40,8 @@ final class ApiClient {
   Map<String, String>? get _defaultHeaders =>
       _withAuthHeader({'Accept': 'application/json'});
 
+  /// Sends an HTTP GET request to the specified endpoint path then converts the
+  /// response from a JSON to a [T] using [fromJson].
   Future<Result<T>> _get<T extends Object>(
     String path,
     String itemType,
