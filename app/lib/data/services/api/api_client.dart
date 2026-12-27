@@ -44,37 +44,7 @@ final class ApiClient {
     String path,
     String itemType,
     T Function(http.Response) fromJson,
-  ) async {
-    try {
-      final url = _urlWithPath(path);
-
-      _log.fine('Sending GET request to $url');
-      final response = await client.get(url, headers: _defaultHeaders);
-
-      if (response.statusCode == 200) {
-        // If the server did return a 200 OK response,
-        // then parse the JSON.
-
-        return Result<T>.ok(fromJson(response));
-      } else {
-        // If the server did not return a 200 OK response,
-        // then throw an exception.
-        return Result.error(
-          http.ClientException(
-            'Failed to fetch $itemType - got status code ${response.statusCode} '
-            'and body:\n${parseBodyMap(response)}',
-          ),
-        );
-      }
-    } on Exception catch (error) {
-      _log.info('Got error: $error');
-      return Result.error(
-        http.ClientException('Failed to fetch $itemType - got error $error '),
-      );
-    } finally {
-      client.close();
-    }
-  }
+  ) async => _sendRequest(HttpMethod.get, path, itemType, fromJson);
 
   // FIXME fix adding of bearer token to requests
   static String? _getBearerToken() => 'Bearer ${Constants.token}';
@@ -224,6 +194,51 @@ final class ApiClient {
 
   final int _port;
 
+  /// Sends an HTTP request of the specified type to the specified endpoint path,
+  /// then converts the esponse from a JSON to a [T] using [fromJson].
+  Future<Result<T>> _sendRequest<T extends Object>(
+    HttpMethod method,
+    String path,
+    String itemType,
+    T Function(http.Response) fromJson,
+  ) async {
+    try {
+      final url = _urlWithPath(path);
+
+      _log.fine('Sending $method request to $url');
+      final response = switch (method) {
+        HttpMethod.get => await client.get(url, headers: _defaultHeaders),
+        HttpMethod.post => await client.post(url, headers: _defaultHeaders),
+        _ => throw UnimplementedError(
+          'Sending requests with HTTP method $method is not yet implemented.',
+        ),
+      };
+
+      if (response.statusCode == 200) {
+        // If the server did return a 200 OK response,
+        // then parse the JSON.
+
+        return Result<T>.ok(fromJson(response));
+      } else {
+        // If the server did not return a 200 OK response,
+        // then throw an exception.
+        return Result.error(
+          http.ClientException(
+            'Failed to fetch $itemType - got status code ${response.statusCode} '
+            'and body:\n${parseBodyMap(response)}',
+          ),
+        );
+      }
+    } on Exception catch (error) {
+      _log.info('Got error: $error');
+      return Result.error(
+        http.ClientException('Failed to fetch $itemType - got error $error '),
+      );
+    } finally {
+      client.close();
+    }
+  }
+
   Stream get stream => channel!.stream;
 
   void get requestEvents => channel!.sink.add('events');
@@ -249,3 +264,19 @@ T parseBody<T>(http.Response response) => jsonDecode(response.body) as T;
 
 Map<String, dynamic> parseBodyMap(http.Response response) =>
     parseBody<Map<String, dynamic>>(response);
+
+enum HttpMethod {
+  connect,
+  delete,
+  get,
+  head,
+  options,
+  query,
+  patch,
+  post,
+  put,
+  trace;
+
+  @override
+  String toString() => name.toUpperCase();
+}
