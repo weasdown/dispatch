@@ -15,6 +15,8 @@ class LoginRequest {
 
   /// Plain text password.
   final String password;
+
+  Map<String, dynamic> toJson() => {'email': email, 'password': password};
 }
 
 /// LoginResponse model.
