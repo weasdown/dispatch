@@ -31,7 +31,7 @@ class LoginResponse {
   final String token;
 
   factory LoginResponse.fromJson(Map<String, dynamic> json) => switch (json) {
-    {'token': String token, 'userId': int esr} => LoginResponse(
+    {'token': String token, 'esr': int esr} => LoginResponse(
       token: token,
       esr: esr,
     ),
