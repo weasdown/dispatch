@@ -11,7 +11,7 @@ class LoginApi extends Api {
   @override
   List<Endpoint> get endpoints => [
     Endpoint(HttpMethod.post, '/', (Request request) async {
-      log.info('In login / POST endpoint');
+      log.info('In login / POST endpoint handler');
 
       final body = await request.readAsString();
       if (body.isEmpty) {
