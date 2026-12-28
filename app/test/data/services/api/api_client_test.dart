@@ -34,7 +34,7 @@ void main() {
 
           final event = (eventResult as Ok<Event>).value;
           final actualID = event.id;
-          expect(actualID, equals(expectID));
+          expect(actualID, expectID);
         });
       });
 
@@ -65,7 +65,7 @@ void main() {
 
           final unit = (unitResult as Ok<Unit>).value;
           final actualCallsign = unit.callsign;
-          expect(actualCallsign, equals(expectCallsign));
+          expect(actualCallsign, expectCallsign);
         });
       });
 
