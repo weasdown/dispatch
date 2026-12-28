@@ -6,3 +6,29 @@ abstract class Api {
 
   Router get router;
 }
+
+final class Endpoint {
+  Endpoint(this.method, this.route, this.handler);
+
+  Function handler;
+
+  HttpMethod method;
+
+  String route;
+}
+
+enum HttpMethod {
+  connect,
+  delete,
+  get,
+  head,
+  options,
+  query,
+  patch,
+  post,
+  put,
+  trace;
+
+  @override
+  String toString() => name.toUpperCase();
+}
