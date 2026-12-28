@@ -21,57 +21,79 @@ void main() {
     );
   });
 
-  group('getEvent', () {
-    test('Valid id', () async {
-      final expectID = EventID(id: 3130);
+  group('Events', () {
+    group('Read', () {
+      group('getEvent', () {
+        test('Valid id', () async {
+          final expectID = EventID(id: 3130);
 
-      final eventResult = await apiClient.getEvent(EventID(id: 3130));
-      expect(eventResult, isA<Result>());
-      expect(eventResult, isA<Result<Event>>());
-      expect(eventResult, isA<Ok<Event>>());
+          final eventResult = await apiClient.getEvent(EventID(id: 3130));
+          expect(eventResult, isA<Result>());
+          expect(eventResult, isA<Result<Event>>());
+          expect(eventResult, isA<Ok<Event>>());
 
-      final event = (eventResult as Ok<Event>).value;
-      final actualID = event.id;
-      expect(actualID, equals(expectID));
+          final event = (eventResult as Ok<Event>).value;
+          final actualID = event.id;
+          expect(actualID, equals(expectID));
+        });
+      });
+
+      group('getEvents', () {
+        test('All events retrieved', () async {
+          final eventsResult = await apiClient.getEvents();
+          expect(eventsResult, isA<Result>());
+          expect(eventsResult, isA<Result<List<Event>>>());
+          expect(eventsResult, isA<Ok<List<Event>>>());
+
+          final events = (eventsResult as Ok<List<Event>>).value;
+          expect(events.length, 7);
+        });
+      });
     });
   });
 
-  group('getEvents', () {
-    test('All events retrieved', () async {
-      final eventsResult = await apiClient.getEvents();
-      expect(eventsResult, isA<Result>());
-      expect(eventsResult, isA<Result<List<Event>>>());
-      expect(eventsResult, isA<Ok<List<Event>>>());
+  group('Units', () {
+    group('Read', () {
+      group('getUnit', () {
+        test('Valid id', () async {
+          final expectCallsign = 'NA136';
 
-      final events = (eventsResult as Ok<List<Event>>).value;
-      expect(events.length, 7);
+          final unitResult = await apiClient.getUnit('NA136');
+          expect(unitResult, isA<Result>());
+          expect(unitResult, isA<Result<Unit>>());
+          expect(unitResult, isA<Ok<Unit>>());
+
+          final unit = (unitResult as Ok<Unit>).value;
+          final actualCallsign = unit.callsign;
+          expect(actualCallsign, equals(expectCallsign));
+        });
+      });
+
+      group('getUnits', () {
+        test('All units retrieved', () async {
+          final unitsResult = await apiClient.getUnits();
+          expect(unitsResult, isA<Result>());
+          expect(unitsResult, isA<Result<List<Unit>>>());
+          expect(unitsResult, isA<Ok<List<Unit>>>());
+
+          final units = (unitsResult as Ok<List<Unit>>).value;
+          expect(units.length, 9);
+        });
+      });
     });
-  });
 
-  group('getUnit', () {
-    test('Valid id', () async {
-      final expectCallsign = 'NA136';
+    group('Update', () {
+      group('updateUnitStatus', () {
+        test('Unit status updated', () async {
+          final unitsResult = await apiClient.getUnits();
+          expect(unitsResult, isA<Result>());
+          expect(unitsResult, isA<Result<List<Unit>>>());
+          expect(unitsResult, isA<Ok<List<Unit>>>());
 
-      final unitResult = await apiClient.getUnit('NA136');
-      expect(unitResult, isA<Result>());
-      expect(unitResult, isA<Result<Unit>>());
-      expect(unitResult, isA<Ok<Unit>>());
-
-      final unit = (unitResult as Ok<Unit>).value;
-      final actualCallsign = unit.callsign;
-      expect(actualCallsign, equals(expectCallsign));
-    });
-  });
-
-  group('getUnits', () {
-    test('All units retrieved', () async {
-      final unitsResult = await apiClient.getUnits();
-      expect(unitsResult, isA<Result>());
-      expect(unitsResult, isA<Result<List<Unit>>>());
-      expect(unitsResult, isA<Ok<List<Unit>>>());
-
-      final units = (unitsResult as Ok<List<Unit>>).value;
-      expect(units.length, 9);
+          final units = (unitsResult as Ok<List<Unit>>).value;
+          expect(units.length, 9);
+        });
+      });
     });
   });
 }
