@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:shelf/shelf.dart';
-import 'package:shelf_router/shelf_router.dart';
 
 import '../config/constants.dart';
 import '../model/json_response.dart';
@@ -10,10 +9,8 @@ import 'api.dart';
 
 class LoginApi extends Api {
   @override
-  Router get router {
-    final router = Router();
-
-    router.post('/', (Request request) async {
+  List<Endpoint> get endpoints => [
+    Endpoint(HttpMethod.post, '/', (Request request) async {
       log.info('In login / POST endpoint');
 
       final body = await request.readAsString();
@@ -33,8 +30,6 @@ class LoginApi extends Api {
       }
 
       return Response.unauthorized('Invalid credentials');
-    });
-
-    return router;
-  }
+    }),
+  ];
 }

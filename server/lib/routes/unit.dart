@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:dispatch/data/services/local_data_service.dart';
 import 'package:dispatch/domain/models/unit/unit.dart';
+import 'package:dispatch/domain/models/unit/unit_status.dart';
 import 'package:shelf/shelf.dart';
-import 'package:shelf_router/shelf_router.dart';
 
 import '../config/constants.dart';
 import '../model/json_response.dart';
@@ -11,19 +11,19 @@ import 'api.dart';
 
 /// Allows the user to create and update units.
 class UnitApi extends Api {
-  /// Holds endpoints for the [UnitApi].
   @override
-  Router get router {
-    final router = Router();
-
-    /// Get all units.
-    router.get('/', (Request request) {
+  List<Endpoint> get endpoints {
+    // Gets all units.
+    final getUnits = Endpoint(HttpMethod.get, '/', (Request request) {
       log.fine('Getting all units');
       return JsonResponse.ok(_units);
     });
 
-    /// Get an unit by its callsign.
-    router.get('/<callsign>', (Request request, String callsign) {
+    // Gets a unit by its callsign.
+    final getUnit = Endpoint(HttpMethod.get, '/<callsign>', (
+      Request request,
+      String callsign,
+    ) {
       final unit = _units
           .where((unit) => unit.callsign.toString() == callsign)
           .firstOrNull;
@@ -35,8 +35,8 @@ class UnitApi extends Api {
       return JsonResponse.ok(unit);
     });
 
-    /// Save a new unit.
-    router.post('/', (Request request) async {
+    // Creates a new unit.
+    final createUnit = Endpoint(HttpMethod.post, '/', (Request request) async {
       final body = await request.readAsString();
 
       late final Map<String, dynamic>? unitJSON;
@@ -87,8 +87,11 @@ class UnitApi extends Api {
       );
     });
 
-    /// Delete a unit from the database.
-    router.delete('/<callsign>', (Request request, String callsign) {
+    // Deletes a unit from the database.
+    final deleteUnit = Endpoint(HttpMethod.delete, '/<callsign>', (
+      Request request,
+      String callsign,
+    ) {
       if (!_unitInDatabase(callsign)) {
         log.warning(
           'Could not delete $callsign as requested - not in database',
@@ -102,7 +105,32 @@ class UnitApi extends Api {
       return JsonResponse.ok('Unit $callsign deleted.');
     });
 
-    return router;
+    // Updates the [Unit.status] for a stored unit to use the new [status].
+    final updateUnitStatus = Endpoint(
+      HttpMethod.patch,
+      '/<callsign>/<status>',
+      (Request request, String callsign, UnitStatus status) {
+        if (!_unitInDatabase(callsign)) {
+          log.warning(
+            'Could not update $callsign as requested - not in database',
+          );
+          return JsonResponse.notFound('No unit found with callsign $callsign');
+        }
+
+        _units
+            .where((Unit unit) => unit.callsign == callsign)
+            .firstOrNull
+            ?.updateStatus(newStatus: status);
+
+        log.fine(
+          'Updated status for unit $callsign to $status as per user request.',
+        );
+
+        return JsonResponse.ok('Status for unit $callsign updated to $status.');
+      },
+    );
+
+    return [getUnits, getUnit, createUnit, deleteUnit, updateUnitStatus];
   }
 
   bool _unitInDatabase(String callsign) =>
