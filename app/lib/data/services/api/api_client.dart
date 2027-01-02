@@ -308,3 +308,5 @@ T parseBody<T>(http.Response response) => jsonDecode(response.body) as T;
 
 Map<String, dynamic> parseBodyMap(http.Response response) =>
     parseBody<Map<String, dynamic>>(response);
+
+String parseBodyString(http.Response response) => response.body;
