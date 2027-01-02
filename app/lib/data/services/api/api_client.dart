@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dispatch/domain/models/unit/unit.dart';
 import 'package:dispatch_server/dispatch_server.dart';
+import 'package:dispatch_server/model/login/login.dart';
 import 'package:dispatch_server/routes/api.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
@@ -210,8 +211,10 @@ final class ApiClient {
   Future<Result<T>> _post<T extends Object>(
     String path,
     String itemType,
+    Object body,
     T Function(http.Response) fromJson,
-  ) async => _sendRequest(HttpMethod.post, path, itemType, fromJson);
+  ) async =>
+      _sendRequest(HttpMethod.post, path, itemType, fromJson, body: body);
 
   /// Sends an HTTP request of the specified type to the specified endpoint path,
   /// then converts the esponse from a JSON to a [T] using [fromJson].
@@ -219,15 +222,20 @@ final class ApiClient {
     HttpMethod method,
     String path,
     String itemType,
-    T Function(http.Response) fromJson,
-  ) async {
+    T Function(http.Response) fromJson, {
+    Object? body,
+  }) async {
     try {
       final url = _urlWithPath(path);
 
       _log.fine('Sending $method request to $url');
       final response = switch (method) {
         HttpMethod.get => await client.get(url, headers: _defaultHeaders),
-        HttpMethod.post => await client.post(url, headers: _defaultHeaders),
+        HttpMethod.post => await client.post(
+          url,
+          headers: _defaultHeaders,
+          body: body,
+        ),
         _ => throw UnimplementedError(
           'Sending requests with HTTP method $method is not yet implemented.',
         ),
