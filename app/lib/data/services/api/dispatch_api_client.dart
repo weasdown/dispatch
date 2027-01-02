@@ -37,7 +37,7 @@ final class DispatchApiClient extends ApiClient {
     String path,
     String itemType,
     T Function(http.Response) fromJson,
-  ) async => _sendRequest(HttpMethod.get, path, itemType, fromJson);
+  ) async => await _sendRequest(HttpMethod.get, path, itemType, fromJson);
 
   // FIXME fix adding of bearer token to requests
   static String? _getBearerToken() => 'Bearer ${Constants.token}';
@@ -189,7 +189,7 @@ final class DispatchApiClient extends ApiClient {
     String path,
     String itemType,
     T Function(http.Response) fromJson,
-  ) async => _sendRequest(HttpMethod.patch, path, itemType, fromJson);
+  ) async => await _sendRequest(HttpMethod.patch, path, itemType, fromJson);
 
   /// Sends an HTTP POST request to the specified endpoint path then converts
   /// the esponse from a JSON to a [T] using [fromJson].
@@ -199,7 +199,7 @@ final class DispatchApiClient extends ApiClient {
     Object body,
     T Function(http.Response) fromJson,
   ) async =>
-      _sendRequest(HttpMethod.post, path, itemType, fromJson, body: body);
+      await _sendRequest(HttpMethod.post, path, itemType, fromJson, body: body);
 
   /// Sends an HTTP request of the specified type to the specified endpoint path,
   /// then converts the esponse from a JSON to a [T] using [fromJson].
