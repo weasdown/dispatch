@@ -1,4 +1,4 @@
-import 'package:dispatch/data/services/api/api_client.dart';
+import 'package:dispatch/data/services/api/dispatch_api_client.dart';
 import 'package:dispatch/domain/models/event/event.dart';
 import 'package:dispatch/domain/models/unit/unit.dart';
 import 'package:dispatch/domain/models/unit/unit_status.dart';

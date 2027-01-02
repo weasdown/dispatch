@@ -10,7 +10,7 @@ import '../../../domain/models/location/address.dart';
 import '../../../domain/models/person/patient.dart';
 import '../../../domain/models/unit/unit.dart';
 import '../../../utils/result.dart';
-import '../../services/api/api_client.dart';
+import '../../services/api/dispatch_api_client.dart';
 import '../../services/local_data_service.dart';
 import 'event_repository.dart';
 
