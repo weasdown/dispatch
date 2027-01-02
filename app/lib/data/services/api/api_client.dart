@@ -263,6 +263,17 @@ final class ApiClient {
 
   void get requestUnits => channel!.sink.add('units');
 
+  // TODO add example response to doc
+  /// Update a known [Unit], setting its attribute values to those in [updates].
+  Future<Result<String>> updateUnitStatus({
+    required String callsign,
+    required UnitStatus newStatus,
+  }) async => _patch(
+    '/unit/$callsign/${newStatus.abbreviation}',
+    'unit status',
+    (http.Response response) => parseBodyString(response),
+  );
+
   // TODO convert to HTTPS once supported by server.
   /// Returns an HTTP URL for the server endpoint with the given [path].
   Uri _urlWithPath(String path) => Uri.http('$_host:$_port', path);
