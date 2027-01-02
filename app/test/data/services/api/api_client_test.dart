@@ -1,6 +1,7 @@
 import 'package:dispatch/data/services/api/api_client.dart';
 import 'package:dispatch/domain/models/event/event.dart';
 import 'package:dispatch/domain/models/unit/unit.dart';
+import 'package:dispatch/domain/models/unit/unit_status.dart';
 import 'package:dispatch/utils/result.dart';
 import 'package:http/http.dart' as http;
 import 'package:test/test.dart';
@@ -85,13 +86,22 @@ void main() {
     group('Update', () {
       group('updateUnitStatus', () {
         test('Unit status updated', () async {
-          final unitsResult = await apiClient.getUnits();
-          expect(unitsResult, isA<Result>());
-          expect(unitsResult, isA<Result<List<Unit>>>());
-          expect(unitsResult, isA<Ok<List<Unit>>>());
+          final updateResult = await apiClient.updateUnitStatus(
+            callsign: 'NA136',
+            newStatus: UnitStatus.as,
+          );
+          expect(updateResult, isA<Result>());
+          expect(updateResult, isA<Result<String>>());
+          expect(updateResult, isA<Ok<String>>());
 
-          final units = (unitsResult as Ok<List<Unit>>).value;
-          expect(units.length, 9);
+          final resultValue = (updateResult as Ok<String>).value;
+          expect(resultValue.length, 1);
+          expect(
+            resultValue,
+            containsValue(
+              'Updated status for unit NA136 to UnitStatus.as as per user request.',
+            ),
+          );
         });
       });
     });
