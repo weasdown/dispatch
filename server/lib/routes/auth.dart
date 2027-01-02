@@ -1,9 +1,9 @@
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:shelf/shelf.dart';
 
-import '../auth_server.dart';
 import '../model/oauth2.dart';
 import '../model/response_utils.dart';
+import '../model/responses/access_token_response.dart';
 import 'api.dart';
 
 class AuthApi extends Api {
