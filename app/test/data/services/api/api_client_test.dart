@@ -10,9 +10,9 @@ void main() {
   // final server = DispatchServer(); // FIXME complete issue #88 first
 
   // TODO: add a way to reset the server's events back to a known state for each test. Will need a new reset endpoint on server that must only be used for testing, or stop the server at the end of each test.
-  late ApiClient apiClient;
+  late DispatchApiClient apiClient;
   setUp(() async {
-    apiClient = ApiClient(
+    apiClient = DispatchApiClient(
       client: http.Client(),
       // TODO reinstate setting of host and port from server instance once #88 complete
       // host: server.host,

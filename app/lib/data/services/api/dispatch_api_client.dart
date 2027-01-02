@@ -1,39 +1,30 @@
 import 'dart:convert';
 
-import 'package:dispatch/domain/models/unit/unit.dart';
-import 'package:dispatch/domain/models/unit/unit_status.dart';
 import 'package:dispatch_server/dispatch_server.dart';
-import 'package:dispatch_server/model/login/login.dart';
 import 'package:dispatch_server/routes/api.dart';
 import 'package:http/http.dart' as http;
-import 'package:logging/logging.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../../domain/models/event/event.dart';
+import '../../../domain/models/unit/unit.dart';
+import '../../../domain/models/unit/unit_status.dart';
 import '../../../utils/result.dart';
-
-/// Adds the `Authentication` header to a header configuration.
-typedef AuthHeaderProvider = String? Function();
+import 'api_client.dart';
 
 typedef RequestHeaders = Map<String, String>?;
 
-final class ApiClient {
-  ApiClient({required this.client, required this._host, required this._port})
-    : _authHeaderProvider = _getBearerToken;
-
-  AuthHeaderProvider? _authHeaderProvider;
-
-  set authHeaderProvider(AuthHeaderProvider authHeaderProvider) {
-    _authHeaderProvider = authHeaderProvider;
-  }
+final class DispatchApiClient extends ApiClient {
+  DispatchApiClient({
+    required super.client,
+    required super.host,
+    required super.port,
+  }) : super(authHeaderProvider: _getBearerToken);
 
   WebSocketChannel? _channel;
 
   WebSocketChannel? get channel => _channel;
 
-  Uri get _channelUri => Uri(scheme: 'ws', host: _host, port: _port);
-
-  final http.Client client;
+  Uri get _channelUri => Uri(scheme: 'ws', host: host, port: port);
 
   WebSocketChannel connect() {
     _channel = WebSocketChannel.connect(_channelUri);
@@ -186,17 +177,6 @@ final class ApiClient {
             .toList(),
   );
 
-  final String _host;
-
-  Logger get _log {
-    final log = Logger('ApiClient');
-    log.onRecord.listen(
-      // ignore: avoid_print
-      (LogRecord r) => print("${r.loggerName} ${r.level} ${r.message}"),
-    );
-    return log;
-  }
-
   /// Sends an HTTP PATCH request to the specified endpoint path then converts
   /// the esponse from a JSON to a [T] using [fromJson].
   Future<Result<T>> _patch<T extends Object>(
@@ -204,8 +184,6 @@ final class ApiClient {
     String itemType,
     T Function(http.Response) fromJson,
   ) async => _sendRequest(HttpMethod.patch, path, itemType, fromJson);
-
-  final int _port;
 
   /// Sends an HTTP POST request to the specified endpoint path then converts
   /// the esponse from a JSON to a [T] using [fromJson].
@@ -229,7 +207,7 @@ final class ApiClient {
     try {
       final url = _urlWithPath(path);
 
-      _log.fine('Sending $method request to $url');
+      log.fine('Sending $method request to $url');
       final response = switch (method) {
         HttpMethod.get => await client.get(url, headers: _defaultHeaders),
         HttpMethod.post => await client.post(
@@ -263,7 +241,7 @@ final class ApiClient {
         );
       }
     } on Exception catch (error) {
-      _log.info('Got error: $error');
+      log.info('Got error: $error');
       return Result.error(
         http.ClientException('Failed to fetch $itemType - got error $error '),
       );
@@ -291,10 +269,10 @@ final class ApiClient {
 
   // TODO convert to HTTPS once supported by server.
   /// Returns an HTTP URL for the server endpoint with the given [path].
-  Uri _urlWithPath(String path) => Uri.http('$_host:$_port', path);
+  Uri _urlWithPath(String path) => Uri.http('$host:$port', path);
 
   Map<String, String>? _withAuthHeader(Map<String, String> headers) {
-    final authHeader = _authHeaderProvider?.call();
+    final authHeader = authHeaderProvider?.call();
     if (authHeader != null) {
       headers['Authorization'] = authHeader;
     } else {

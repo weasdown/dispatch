@@ -39,7 +39,7 @@ class EventRepositoryRemote extends EventRepository {
   @override
   Future<Result<List<Event>>> get allEvents => eventsList;
 
-  final ApiClient _apiClient;
+  final DispatchApiClient _apiClient;
 
   // TODO implement allEvents getter (may need to be a List<Event> from a provider rather than a Stream)
   // /// Get a continuous stream of all the events.
