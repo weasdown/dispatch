@@ -14,11 +14,8 @@ import 'search_filters.dart';
 typedef RequestHeaders = Map<String, String>?;
 
 final class DispatchApiClient extends ApiClient {
-  DispatchApiClient({
-    required super.client,
-    required super.host,
-    required super.port,
-  }) : super(authHeaderProvider: _getBearerToken);
+  DispatchApiClient({super.client, required super.host, required super.port})
+    : super(authHeaderProvider: _getBearerToken);
 
   WebSocketChannel? _channel;
 

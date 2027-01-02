@@ -7,11 +7,8 @@ import 'package:http/http.dart' as http;
 import 'api_client.dart';
 
 final class AuthApiClient extends ApiClient {
-  AuthApiClient({
-    required super.client,
-    required super.host,
-    required super.port,
-  }) : super();
+  AuthApiClient({super.client, required super.host, required super.port})
+    : super();
 
   // TODO add example response
   /// Logs the user into the server.

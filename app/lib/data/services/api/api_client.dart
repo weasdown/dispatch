@@ -9,11 +9,11 @@ import 'search_filters.dart';
 
 base class ApiClient {
   ApiClient({
-    required this.client,
+    http.Client? client,
     required this.host,
     required this.port,
     this._authHeaderProvider,
-  }) {
+  }) : client = client ?? http.Client() {
     log = Logger(runtimeType.toString());
     log.onRecord.listen(
       // ignore: avoid_print
