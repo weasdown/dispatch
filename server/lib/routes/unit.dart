@@ -6,7 +6,6 @@ import 'package:dispatch/domain/models/unit/unit_status.dart';
 import 'package:shelf/shelf.dart';
 
 import '../config/constants.dart';
-import '../model/json_response.dart';
 import 'api.dart';
 
 /// Allows the user to create and update units.
@@ -16,7 +15,7 @@ class UnitApi extends Api {
     // Gets all units.
     final getUnits = Endpoint(HttpMethod.get, '/', (Request request) {
       log.fine('Getting all units');
-      return JsonResponse.ok(_units);
+      return Response.ok(_units);
     });
 
     // Gets a unit by its callsign.
@@ -32,7 +31,7 @@ class UnitApi extends Api {
         return Response.notFound('Callsign $callsign not found');
       }
 
-      return JsonResponse.ok(unit);
+      return Response.ok(unit);
     });
 
     // Creates a new unit.
@@ -96,13 +95,13 @@ class UnitApi extends Api {
         log.warning(
           'Could not delete $callsign as requested - not in database',
         );
-        return JsonResponse.notFound('No unit found with callsign $callsign');
+        return Response.notFound('No unit found with callsign $callsign');
       }
 
       _units.removeWhere((Unit unit) => unit.callsign == callsign);
       log.fine('Deleted unit $callsign from the database as per user request.');
 
-      return JsonResponse.ok('Unit $callsign deleted.');
+      return Response.ok('Unit $callsign deleted.');
     });
 
     // Updates the [Unit.status] for a stored unit to use the new [status].
@@ -115,7 +114,7 @@ class UnitApi extends Api {
         log.warning(
           'Could not update $callsign as requested - not in database',
         );
-        return JsonResponse.notFound('No unit found with callsign $callsign');
+        return Response.notFound('No unit found with callsign $callsign');
       }
 
       final unitStatus = UnitStatus.values
@@ -126,7 +125,7 @@ class UnitApi extends Api {
         log.warning(
           'Could not update $callsign as requested - unit status $status not recognised',
         );
-        return JsonResponse.notFound('Invalid unit status: $status');
+        return Response.notFound('Invalid unit status: $status');
       }
 
       _units
@@ -138,7 +137,7 @@ class UnitApi extends Api {
           'Updated status for unit $callsign to $status as per user request.';
       log.fine(message);
 
-      return JsonResponse.ok(message);
+      return Response.ok(message);
     });
 
     return [getUnits, getUnit, createUnit, deleteUnit, updateUnitStatus];

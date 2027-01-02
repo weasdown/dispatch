@@ -5,7 +5,6 @@ import 'package:dispatch/domain/models/event/event.dart';
 import 'package:shelf/shelf.dart';
 
 import '../config/constants.dart';
-import '../model/json_response.dart';
 import 'api.dart';
 
 /// Allows the user to create and update events.
@@ -16,7 +15,7 @@ class EventApi extends Api {
   List<Endpoint> get endpoints {
     // Get all events.
     final getEvents = Endpoint(HttpMethod.get, '/', (Request request) {
-      return JsonResponse.ok(_events);
+      return Response.ok(_events);
     });
 
     // Get an event by its ID.
@@ -32,7 +31,7 @@ class EventApi extends Api {
         return Response.notFound('Invalid ID');
       }
 
-      return JsonResponse.ok(event);
+      return Response.ok(event);
     });
 
     // Create a new event.

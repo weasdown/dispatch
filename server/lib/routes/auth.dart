@@ -1,13 +1,9 @@
-import 'dart:convert';
-
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:shelf/shelf.dart';
 
 import '../auth_server.dart';
-import '../config/constants.dart';
-import '../model/json_response.dart';
-import '../model/login/login.dart';
 import '../model/oauth2.dart';
+import '../model/response_utils.dart';
 import 'api.dart';
 
 class AuthApi extends Api {
@@ -18,7 +14,7 @@ class AuthApi extends Api {
   /// Builds a [JSON Web Signature (JWS)](https://www.rfc-editor.org/info/rfc7515/)
   /// that contains a [JSON Web Token (JWT)](https://www.jwt.io/). The JWT
   /// authorises the client to perform particular operations on the main dispatch server.
-  JsonResponse _buildBearerToken(String clientID, Uri audience) {
+  Response _buildBearerToken(String clientID, Uri audience) {
     final jwtWithExpiry = _JWTBuilder().build(clientID, audience);
 
     final jwt = jwtWithExpiry.jwt;
@@ -30,7 +26,7 @@ class AuthApi extends Api {
       tokenType: 'Bearer',
     );
 
-    return JsonResponse.ok(accessTokenResponse);
+    return Response.ok(accessTokenResponse);
   }
 
   @override
@@ -40,7 +36,7 @@ class AuthApi extends Api {
       Request request,
     ) {
       log.info('In /authorization endpoint');
-      return JsonResponse.notImplemented(
+      return ResponseExtensions.notImplemented(
         'Authorization endpoint is not yet implemented.',
       );
     });
@@ -81,15 +77,15 @@ class AuthApi extends Api {
     final grantTypeValue = queryParams['grant_type'];
     if (grantTypeValue == null || grantTypeValue.isEmpty) {
       return ValidatedClientCredentials(
-        jsonResponse: JsonResponse.badRequest(
-          'Query parameters must contain grant_type.',
+        jsonResponse: Response.badRequest(
+          body: 'Query parameters must contain grant_type.',
         ),
       );
     }
     // grant_type must be one of the supported values.
     if (!_SupportedGrantType.isSupported(grantTypeValue)) {
       return ValidatedClientCredentials(
-        jsonResponse: JsonResponse.notImplemented(
+        jsonResponse: ResponseExtensions.notImplemented(
           'Grant type $grantTypeValue is not yet implemented. Must be one of: '
           '${_SupportedGrantType._names}',
         ),
@@ -101,8 +97,8 @@ class AuthApi extends Api {
     final clientSecretValue = queryParams['client_secret'];
     if (clientIDValue == null || clientIDValue.isEmpty) {
       return ValidatedClientCredentials(
-        jsonResponse: JsonResponse.badRequest(
-          'Query parameters must contain client_id.',
+        jsonResponse: Response.badRequest(
+          body: 'Query parameters must contain client_id.',
         ),
       );
     }
@@ -110,8 +106,8 @@ class AuthApi extends Api {
     // Must have a client_secret query parameter.
     if (clientSecretValue == null || clientSecretValue.isEmpty) {
       return ValidatedClientCredentials(
-        jsonResponse: JsonResponse.badRequest(
-          'Query parameters must contain client_secret.',
+        jsonResponse: Response.badRequest(
+          body: 'Query parameters must contain client_secret.',
         ),
       );
     }
@@ -121,7 +117,7 @@ class AuthApi extends Api {
         _recognisedClients[clientIDValue]!['secretID'];
     if (recognisedClientSecret == null) {
       return ValidatedClientCredentials(
-        jsonResponse: JsonResponse.unauthorized(
+        jsonResponse: Response.unauthorized(
           'client_id "$clientIDValue" is not recognised.',
         ),
       );
@@ -130,7 +126,7 @@ class AuthApi extends Api {
     // client_secret must match the recognised value for the  client_id.
     if (recognisedClientSecret != clientSecretValue) {
       return ValidatedClientCredentials(
-        jsonResponse: JsonResponse.unauthorized(
+        jsonResponse: Response.unauthorized(
           'client_secret "$clientSecretValue" is invalid for client_id "$clientIDValue".',
         ),
       );
@@ -230,5 +226,5 @@ class ValidatedClientCredentials {
   final String? clientID;
   final String? clientSecret;
 
-  final JsonResponse? jsonResponse;
+  final Response? jsonResponse;
 }

@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:shelf/shelf.dart';
+
 /// Simple data class to hold login request data.
 class LoginRequest {
   const LoginRequest({required this.email, required this.password});
@@ -41,4 +45,6 @@ class LoginResponse {
   };
 
   Map<String, dynamic> toJson() => {'token': token, 'esr': esr};
+
+  Response toResponse() => Response.ok(jsonEncode(this));
 }

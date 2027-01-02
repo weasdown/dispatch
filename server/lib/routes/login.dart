@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:shelf/shelf.dart';
 
 import '../config/constants.dart';
-import '../model/json_response.dart';
+import '../model/response_utils.dart';
 import '../model/login/login.dart';
 import 'api.dart';
 
@@ -25,9 +25,10 @@ class LoginApi extends Api {
 
       if (loginRequest.email == Constants.email &&
           loginRequest.password == Constants.password) {
-        return JsonResponse.ok(
-          LoginResponse(token: Constants.token, esr: Constants.esr),
-        );
+        return LoginResponse(
+          token: Constants.token,
+          esr: Constants.esr,
+        ).toResponse();
       }
 
       return Response.unauthorized('Invalid credentials');
