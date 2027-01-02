@@ -236,6 +236,11 @@ final class ApiClient {
           headers: _defaultHeaders,
           body: body,
         ),
+        HttpMethod.patch => await client.patch(
+          url,
+          headers: _defaultHeaders,
+          body: body,
+        ),
         _ => throw UnimplementedError(
           'Sending requests with HTTP method $method is not yet implemented.',
         ),
