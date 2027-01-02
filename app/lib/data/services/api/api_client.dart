@@ -24,11 +24,24 @@ base class ApiClient {
 
   final http.Client client;
 
+  Map<String, String>? get defaultHeaders =>
+      _withAuthHeader({'Accept': 'application/json'});
+
   final String host;
 
   late Logger log;
 
   final int port;
+
+  Map<String, String>? _withAuthHeader(Map<String, String> headers) {
+    final authHeader = authHeaderProvider?.call();
+    if (authHeader != null) {
+      headers['Authorization'] = authHeader;
+    } else {
+      throw ArgumentError.notNull('authHeader');
+    }
+    return headers;
+  }
 }
 
 /// Adds the `Authentication` header to a header configuration.

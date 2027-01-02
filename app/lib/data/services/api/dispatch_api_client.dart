@@ -31,9 +31,6 @@ final class DispatchApiClient extends ApiClient {
     return channel!;
   }
 
-  Map<String, String>? get _defaultHeaders =>
-      _withAuthHeader({'Accept': 'application/json'});
-
   /// Sends an HTTP GET request to the specified endpoint path then converts the
   /// response from a JSON to a [T] using [fromJson].
   Future<Result<T>> _get<T extends Object>(
@@ -218,15 +215,15 @@ final class DispatchApiClient extends ApiClient {
 
       log.fine('Sending $method request to $url');
       final response = switch (method) {
-        HttpMethod.get => await client.get(url, headers: _defaultHeaders),
+        HttpMethod.get => await client.get(url, headers: defaultHeaders),
         HttpMethod.post => await client.post(
           url,
-          headers: _defaultHeaders,
+          headers: defaultHeaders,
           body: body,
         ),
         HttpMethod.patch => await client.patch(
           url,
-          headers: _defaultHeaders,
+          headers: defaultHeaders,
           body: body,
         ),
         _ => throw UnimplementedError(
@@ -279,16 +276,6 @@ final class DispatchApiClient extends ApiClient {
   // TODO convert to HTTPS once supported by server.
   /// Returns an HTTP URL for the server endpoint with the given [path].
   Uri _urlWithPath(String path) => Uri.http('$host:$port', path);
-
-  Map<String, String>? _withAuthHeader(Map<String, String> headers) {
-    final authHeader = authHeaderProvider?.call();
-    if (authHeader != null) {
-      headers['Authorization'] = authHeader;
-    } else {
-      throw ArgumentError.notNull('authHeader');
-    }
-    return headers;
-  }
 }
 
 T parseBody<T>(http.Response response) => jsonDecode(response.body) as T;
