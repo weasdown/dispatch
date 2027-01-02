@@ -61,7 +61,7 @@ void main() {
           // TODO check response code
 
           final error = (loginResult as Error<LoginResponse>).error;
-          expect(error.toString().contains('Invalid credentials'), isTrue);
+          expect(error.toString(), contains('Invalid credentials'));
         }
       });
     });
