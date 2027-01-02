@@ -1,23 +1,15 @@
 import 'package:dispatch/data/services/api/auth_api_client.dart';
 import 'package:dispatch/utils/result.dart';
+import 'package:dispatch_server/auth_server.dart';
 import 'package:dispatch_server/model/login/login.dart';
-import 'package:http/http.dart' as http;
 import 'package:test/test.dart';
 
 void main() {
-  // FIXME complete issue #88 first
-  // final server = DispatchServer();
+  final authServer = AuthServer(port: 4321)..serve();
 
   late AuthApiClient authApiClient;
   setUp(() async {
-    authApiClient = AuthApiClient(
-      client: http.Client(),
-      // TODO reinstate setting of host and port from server instance once #88 complete
-      // host: server.host,
-      // port: server.port,
-      host: 'localhost',
-      port: 4321,
-    );
+    authApiClient = AuthApiClient(host: authServer.host, port: authServer.port);
   });
 
   // TODO complete group for login API
