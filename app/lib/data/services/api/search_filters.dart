@@ -4,13 +4,13 @@ import 'package:dispatch/domain/models/event/status.dart';
 import 'package:dispatch/domain/models/unit/unit.dart';
 
 sealed class SearchFilters<T extends Object> {
-  List<T> filter(List<T> items);
+  T filter(T items);
 
   /// Returns true if all the filter attributes are null.
   bool get isNoOp;
 }
 
-final class EventSearchFilters extends SearchFilters<Event> {
+final class EventSearchFilters implements SearchFilters<List<Event>> {
   EventSearchFilters({
     this.category,
     this.noc,
@@ -48,7 +48,7 @@ final class EventSearchFilters extends SearchFilters<Event> {
   }
 }
 
-final class UnitSearchFilters extends SearchFilters<Unit> {
+final class UnitSearchFilters implements SearchFilters<List<Unit>> {
   @override
   List<Unit> filter(List<Unit> items) {
     // TODO: implement filter
