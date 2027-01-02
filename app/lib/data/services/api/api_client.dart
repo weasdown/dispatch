@@ -197,6 +197,15 @@ final class ApiClient {
     return log;
   }
 
+  // TODO add example response
+  /// Logs the user into the server.
+  Future<Result<LoginResponse>> login(LoginRequest loginRequest) async => _post(
+    '/login',
+    'login response',
+    jsonEncode(loginRequest),
+    (http.Response response) => LoginResponse.fromJson(parseBodyMap(response)),
+  );
+
   /// Sends an HTTP PATCH request to the specified endpoint path then converts
   /// the esponse from a JSON to a [T] using [fromJson].
   Future<Result<T>> _patch<T extends Object>(
