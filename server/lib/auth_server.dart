@@ -9,6 +9,8 @@ import 'package:shelf/shelf_io.dart' as sio;
 import 'package:shelf_router/shelf_router.dart';
 
 import 'middleware/logger.dart';
+import 'routes/auth.dart';
+import 'routes/login.dart';
 
 part 'auth_server.g.dart';
 
@@ -36,9 +38,13 @@ final class AuthServer {
     // Use any available host or container IP (usually `0.0.0.0`).
     final ip = InternetAddress.anyIPv4;
 
+    // Configure routes.
+    final router = Router(notFoundHandler: _notFoundHandler)
+      ..mount('/login', LoginApi().router.call);
+
     final handler = Pipeline()
         .addMiddleware(logRequests(logger: logger(log)))
-        .addHandler(Router(notFoundHandler: _notFoundHandler).call);
+        .addHandler(router.call);
 
     // For running in containers, we respect the PORT environment variable.
     log.info('Starting auth server...');
