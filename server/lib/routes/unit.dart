@@ -134,11 +134,11 @@ class UnitApi extends Api {
           .firstOrNull
           ?.updateStatus(newStatus: unitStatus);
 
-      log.fine(
-        'Updated status for unit $callsign to $status as per user request.',
-      );
+      final message =
+          'Updated status for unit $callsign to $status as per user request.';
+      log.fine(message);
 
-      return JsonResponse.ok('Status for unit $callsign updated to $status.');
+      return JsonResponse.ok(message);
     });
 
     return [getUnits, getUnit, createUnit, deleteUnit, updateUnitStatus];
