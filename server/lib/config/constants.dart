@@ -6,8 +6,10 @@ import 'package:dispatch/domain/models/person/user.dart';
 
 abstract final class Constants {
   static const Map<String, String> contentTypeJSON = {
-    'Content-Type': 'application/json',
+    'Content-Type': contentTypeJSONValue,
   };
+
+  static const String contentTypeJSONValue = 'application/json';
 
   /// Path for rootCA/server credentials folder, relative to `server`.
   static const String credentialsPath = 'creds';

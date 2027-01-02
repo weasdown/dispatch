@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dispatch_server/config/constants.dart';
 import 'package:dispatch_server/routes/api.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
@@ -30,7 +31,9 @@ base class ApiClient {
 
   final http.Client client;
 
-  final Map<String, String> _defaultHeaders = {'Accept': 'application/json'};
+  final Map<String, String> _defaultHeaders = {
+    'Accept': Constants.contentTypeJSONValue,
+  };
 
   Map<String, String>? get _defaultHeadersWithAuth =>
       _withAuthHeader(_defaultHeaders);
