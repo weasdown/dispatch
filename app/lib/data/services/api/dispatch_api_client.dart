@@ -39,7 +39,7 @@ final class DispatchApiClient extends ApiClient {
     String itemType,
     T Function(http.Response) fromJson, [
     SearchFilters<T>? filters,
-  ]) async => await _sendRequest(HttpMethod.get, path, itemType, fromJson);
+  ]) async => await sendRequest(HttpMethod.get, path, itemType, fromJson);
 
   // FIXME fix adding of bearer token to requests
   static String? _getBearerToken() => 'Bearer ${Constants.token}';
@@ -189,80 +189,6 @@ final class DispatchApiClient extends ApiClient {
     (http.Response response) => LoginResponse.fromJson(parseBodyMap(response)),
   );
 
-  /// Sends an HTTP PATCH request to the specified endpoint path then converts
-  /// the esponse from a JSON to a [T] using [fromJson].
-  Future<Result<T>> _patch<T extends Object>(
-    String path,
-    String itemType,
-    T Function(http.Response) fromJson,
-  ) async => await _sendRequest(HttpMethod.patch, path, itemType, fromJson);
-
-  /// Sends an HTTP POST request to the specified endpoint path then converts
-  /// the esponse from a JSON to a [T] using [fromJson].
-  Future<Result<T>> _post<T extends Object>(
-    String path,
-    String itemType,
-    Object body,
-    T Function(http.Response) fromJson,
-  ) async =>
-      await _sendRequest(HttpMethod.post, path, itemType, fromJson, body: body);
-
-  /// Sends an HTTP request of the specified type to the specified endpoint path,
-  /// then converts the esponse from a JSON to a [T] using [fromJson].
-  Future<Result<T>> _sendRequest<T extends Object>(
-    HttpMethod method,
-    String path,
-    String itemType,
-    T Function(http.Response) fromJson, {
-    Object? body,
-    SearchFilters<T>? filters,
-  }) async {
-    try {
-      final url = _urlWithPath(path);
-
-      log.fine('Sending $method request to $url');
-      final response = switch (method) {
-        HttpMethod.get => await client.get(url, headers: defaultHeaders),
-        HttpMethod.post => await client.post(
-          url,
-          headers: defaultHeaders,
-          body: body,
-        ),
-        HttpMethod.patch => await client.patch(
-          url,
-          headers: defaultHeaders,
-          body: body,
-        ),
-        _ => throw UnimplementedError(
-          'Sending requests with HTTP method $method is not yet implemented.',
-        ),
-      };
-
-      if (response.statusCode == 200) {
-        // If the server did return a 200 OK response,
-        // then parse the JSON.
-
-        return Result<T>.ok(fromJson(response));
-      } else {
-        // If the server did not return a 200 OK response,
-        // then throw an exception.
-        return Result.error(
-          http.ClientException(
-            'Failed to fetch $itemType - got status code ${response.statusCode} '
-            'and body:\n${parseBodyMap(response)}',
-          ),
-        );
-      }
-    } on Exception catch (error) {
-      log.info('Got error: $error');
-      return Result.error(
-        http.ClientException('Failed to fetch $itemType - got error $error '),
-      );
-    } finally {
-      client.close();
-    }
-  }
-
   Stream get stream => channel!.stream;
 
   void get requestEvents => channel!.sink.add('events');
@@ -274,20 +200,9 @@ final class DispatchApiClient extends ApiClient {
   Future<Result<String>> updateUnitStatus({
     required String callsign,
     required UnitStatus newStatus,
-  }) async => _patch(
+  }) async => patch(
     '/unit/$callsign/${newStatus.abbreviation}',
     'unit status',
     (http.Response response) => parseBodyString(response),
   );
-
-  // TODO convert to HTTPS once supported by server.
-  /// Returns an HTTP URL for the server endpoint with the given [path].
-  Uri _urlWithPath(String path) => Uri.http('$host:$port', path);
 }
-
-T parseBody<T>(http.Response response) => jsonDecode(response.body) as T;
-
-Map<String, dynamic> parseBodyMap(http.Response response) =>
-    parseBody<Map<String, dynamic>>(response);
-
-String parseBodyString(http.Response response) => response.body;
