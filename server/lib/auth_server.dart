@@ -2,151 +2,18 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:logging/logging.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as sio;
 import 'package:shelf_router/shelf_router.dart';
 
-import 'config/constants.dart';
 import 'middleware/logger.dart';
-import 'model/json_response.dart';
 
 part 'auth_server.g.dart';
 
-abstract class AccessToken {
-  // String sign();
-  // => jwt.sign(
-  //   SecretKey(_secretKey, isBase64Encoded: true),
-  //   algorithm: JWTAlgorithm.HS256,
-  // );
-}
-
-/// [RFC 9068](https://www.rfc-editor.org/info/rfc9068/) defines required claims
-/// — iss, exp, aud, sub, client_id, iat, jti — and a standard scope claim.
-/// See https://oauth.net/2/jwt-access-tokens/.
-@JsonSerializable()
-final class JWTAccessToken implements AccessToken {
-  const JWTAccessToken({
-    required this.audience,
-    required this.clientID,
-    required this.issuedAt,
-    required this.issuer,
-    required this.jwtID,
-    required this.expirationTime,
-    required this.scope,
-    required this.sub,
-  });
-
-  @JsonKey(name: 'aud')
-  final Uri audience;
-
-  @JsonKey(name: 'client_id')
-  final String clientID;
-
-  factory JWTAccessToken.fromJson(Map<String, Object?> json) =>
-      _$JWTAccessTokenFromJson(json);
-
-  /// The UNIX timestamp for the datetime at which this token was issued.
-  @JsonKey(name: 'iat')
-  final int issuedAt;
-
-  @JsonKey(name: 'iss')
-  final Uri issuer;
-
-  @JsonKey(name: 'jti')
-  final String jwtID;
-
-  /// The UNIX timestamp for the datetime at which this token will expire.
-  @JsonKey(name: 'exp')
-  final int expirationTime;
-
-  @JsonKey(name: 'scope')
-  final String scope;
-
-  @JsonKey(name: 'sub')
-  final String sub;
-
-  Map<String, Object?> toJson() => _$JWTAccessTokenToJson(this);
-}
-
-/// Builds [JSON Web Tokens (JWTs)](https://www.jwt.io/).
-class _JWTBuilder {
-  JWTWithExpiry build(String clientID, Uri audience) {
-    if (audience.host.isEmpty) {
-      throw ArgumentError.value(
-        audience.host,
-        'audience.host',
-        'must not be empty',
-      );
-    }
-
-    final JWTAlgorithm algorithm = JWTAlgorithm.HS256;
-
-    final claims = tokenClaims(audience);
-    final issuedAt = DateTime.now().toUtc().millisecondsSinceEpoch;
-    final accessToken = JWTAccessToken(
-      audience: claims.audience,
-      clientID: clientID,
-      issuedAt: issuedAt,
-      issuer: claims.issuer,
-      jwtID: DateTime.now().toIso8601String(),
-      expirationTime: issuedAt + validDuration,
-      scope: AuthServer._recognisedClients[clientID]!['scope'],
-      sub: clientID,
-    );
-
-    // TODO check typ value is correct against RFC JWT/JWS specs
-    final headerMap = {"alg": algorithm.name, "typ": "JWT"};
-
-    final jwt = JWT(
-      accessToken.toJson(),
-      issuer: issuer.toString(),
-      header: headerMap,
-    );
-
-    return (
-      jwt: jwt,
-      expiryDuration: accessToken.expirationTime - accessToken.issuedAt,
-    );
-  }
-
-  static ({Uri audience, Uri issuer}) tokenClaims(Uri audience) =>
-      (audience: audience, issuer: issuer);
-
-  static final Uri issuer = Uri.parse(
-    'https://github.com/weasdown/dispatch/server',
-  );
-
-  /// The amount of time the access token will be valid for, in seconds.
-  final int validDuration = 600;
-}
-
-typedef JWTWithExpiry = ({int expiryDuration, JWT jwt});
-
 final class AuthServer {
-  AuthServer({required this.port, required this.audience});
-
-  final Uri audience;
-
-  /// Builds a [JSON Web Signature (JWS)](https://www.rfc-editor.org/info/rfc7515/)
-  /// that contains a [JSON Web Token (JWT)](https://www.jwt.io/). The JWT
-  /// authorises the client to perform particular operations on the main dispatch server.
-  JsonResponse _buildBearerToken(String clientID, Uri audience) {
-    final jwtWithExpiry = _JWTBuilder().build(clientID, audience);
-
-    final jwt = jwtWithExpiry.jwt;
-    final signedJWT = _signJWT(jwt);
-
-    final accessTokenResponse = AccessTokenResponse(
-      accessToken: 'Bearer $signedJWT',
-      expiresIn: jwtWithExpiry.expiryDuration,
-      tokenType: 'Bearer',
-    );
-
-    return JsonResponse.ok(accessTokenResponse);
-  }
+  AuthServer({required this.port});
 
   static Uri get defaultAudience =>
       Uri.parse('https://${InternetAddress.loopbackIPv4.host}:1234');
@@ -157,48 +24,10 @@ final class AuthServer {
 
   late final Logger log = Logger(runtimeType.toString());
 
-  FutureOr<Response> _notFoundHandler(Request request) =>
-      JsonResponse.notFound('Endpoint ${request.url.path} not found');
+  static FutureOr<Response> _notFoundHandler(Request request) =>
+      Response.notFound('Endpoint ${request.url.path} not found');
 
   final int port;
-
-  // TODO store these in a database instead, and not in plaintext.
-  static final Map<String, Map<String, dynamic>> _recognisedClients = {
-    'client_id': {"secretID": "client_secret", "scope": "all"},
-    'admin': {"secretID": "admin", "scope": "all"},
-    'ed1': {"secretID": "ed1Secret", "scope": "all"},
-    'eda1': {"secretID": "eda1Secret", "scope": "all"},
-    'ect1': {"secretID": "ect1Secret", "scope": "all"},
-  };
-
-  final String rootPath = '/oauth2';
-
-  Router get router {
-    final router = Router(notFoundHandler: _notFoundHandler);
-
-    /// Get authorization.
-    router.get('$rootPath/authorization', (Request request) {
-      log.info('In /authorization endpoint');
-      return JsonResponse.notImplemented(
-        'Authorization endpoint is not yet implemented.',
-      );
-    });
-
-    /// Get a bearer token.
-    router.get('$rootPath/token', (Request request) {
-      log.info('In /token endpoint');
-      final queryParams = request.url.queryParameters;
-
-      final validatedCredentials = _validateQueryParameters(queryParams);
-      return validatedCredentials.jsonResponse ??
-          _buildBearerToken(validatedCredentials.clientID!, audience);
-    });
-
-    return router;
-  }
-
-  static final String _secretKey =
-      'ZGlzcGF0Y2gtYXV0aC1zZXJ2ZXItc2VjcmV0LWtleQ==';
 
   Future<void> serve() async {
     // For running in containers, we respect the PORT environment variable.
@@ -209,7 +38,7 @@ final class AuthServer {
 
     final handler = Pipeline()
         .addMiddleware(logRequests(logger: logger(log)))
-        .addHandler(router.call);
+        .addHandler(Router(notFoundHandler: _notFoundHandler).call);
 
     // For running in containers, we respect the PORT environment variable.
     log.info('Starting auth server...');
@@ -221,133 +50,75 @@ final class AuthServer {
     );
   }
 
-  /// Cryptographically signs a JSON Web Token.
-  ///
-  /// Produces a string of the base64-encoded, signed value, e.g.
-  /// `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjbGllbnRfaWQiLCJhZG1pbiI6dHJ1ZSwiaWF0IjoxNzk0OTAzMjY4LCJpc3MiOiJodHRwczovL2dpdGh1Yi5jb20vd2Vhc2Rvd24vZGlzcGF0Y2gvc2VydmVyIn0.DE8TJ4494LhfIvN-YUglgZO-j_rchso2lTicNDXHGfw`.
-  String _signJWT(JWT jwt) => jwt.sign(
-    SecretKey(_secretKey, isBase64Encoded: true),
-    algorithm: JWTAlgorithm.HS256,
-  );
-
   String get tokenEndpoint => '/token';
-
-  ValidatedClientCredentials _validateQueryParameters(
-    Map<String, String> queryParams,
-  ) {
-    // Must have grant_type query parameter.
-    final grantTypeValue = queryParams['grant_type'];
-    if (grantTypeValue == null || grantTypeValue.isEmpty) {
-      return ValidatedClientCredentials(
-        jsonResponse: JsonResponse.badRequest(
-          'Query parameters must contain grant_type.',
-        ),
-      );
-    }
-    // grant_type must be one of the supported values.
-    if (!_SupportedGrantType.isSupported(grantTypeValue)) {
-      return ValidatedClientCredentials(
-        jsonResponse: JsonResponse.notImplemented(
-          'Grant type $grantTypeValue is not yet implemented. Must be one of: '
-          '${_SupportedGrantType._names}',
-        ),
-      );
-    }
-
-    // Must have a client_id query parameter.
-    final clientIDValue = queryParams['client_id'];
-    final clientSecretValue = queryParams['client_secret'];
-    if (clientIDValue == null || clientIDValue.isEmpty) {
-      return ValidatedClientCredentials(
-        jsonResponse: JsonResponse.badRequest(
-          'Query parameters must contain client_id.',
-        ),
-      );
-    }
-
-    // Must have a client_secret query parameter.
-    if (clientSecretValue == null || clientSecretValue.isEmpty) {
-      return ValidatedClientCredentials(
-        jsonResponse: JsonResponse.badRequest(
-          'Query parameters must contain client_secret.',
-        ),
-      );
-    }
-
-    // client_id must be recognised.
-    final recognisedClientSecret =
-        _recognisedClients[clientIDValue]!['secretID'];
-    if (recognisedClientSecret == null) {
-      return ValidatedClientCredentials(
-        jsonResponse: JsonResponse.unauthorized(
-          'client_id "$clientIDValue" is not recognised.',
-        ),
-      );
-    }
-
-    // client_secret must match the recognised value for the  client_id.
-    if (recognisedClientSecret != clientSecretValue) {
-      return ValidatedClientCredentials(
-        jsonResponse: JsonResponse.unauthorized(
-          'client_secret "$clientSecretValue" is invalid for client_id "$clientIDValue".',
-        ),
-      );
-    }
-
-    return ValidatedClientCredentials(
-      clientID: clientIDValue,
-      clientSecret: clientSecretValue,
-    );
-  }
 }
 
-enum _SupportedGrantType {
-  clientCredentials('client_credentials');
-
-  _SupportedGrantType(this.name);
-
-  static bool isSupported(String grantType) => _names.contains(grantType);
-
-  final String name;
-
-  static List<String> get _names => values
-      .map((_SupportedGrantType supportedType) => supportedType.name)
-      .toList();
-}
-
-// Copied from https://github.com/jonasroussel/dart_jsonwebtoken/blob/main/example/example.dart
-void main() {
-  // print('----- HMAC SHA-256 ------');
-  // hs256();
-  // print('-------------------------\n');
-
-  print('----- RSA SHA-256 -----');
-  rs256();
-  print('-----------------------\n');
-
-  // print('----- ECDSA P-256 -----');
-  // es256();
-  // print('-----------------------\n');
-  //
-  // print('----- ECDSA secp256k -----');
-  // es256k();
-  // print('--------------------------\n');
-  //
-  // print('----- RSA-PSS SHA-256 -----');
-  // ps256();
-  // print('---------------------------\n');
-  //
-  // print('----- RSA Certificate -----');
-  // rsaCert();
-  // print('---------------------------\n');
-  //
-  // print('----- EdDSA -----');
-  // eddsa();
-  // print('-----------------\n');
-}
-
-// // HMAC SHA-256 algorithm
-// void hs256() {
+// // Copied from https://github.com/jonasroussel/dart_jsonwebtoken/blob/main/example/example.dart
+// void main() {
+//   // print('----- HMAC SHA-256 ------');
+//   // hs256();
+//   // print('-------------------------\n');
+//
+//   print('----- RSA SHA-256 -----');
+//   rs256();
+//   print('-----------------------\n');
+//
+//   // print('----- ECDSA P-256 -----');
+//   // es256();
+//   // print('-----------------------\n');
+//   //
+//   // print('----- ECDSA secp256k -----');
+//   // es256k();
+//   // print('--------------------------\n');
+//   //
+//   // print('----- RSA-PSS SHA-256 -----');
+//   // ps256();
+//   // print('---------------------------\n');
+//   //
+//   // print('----- RSA Certificate -----');
+//   // rsaCert();
+//   // print('---------------------------\n');
+//   //
+//   // print('----- EdDSA -----');
+//   // eddsa();
+//   // print('-----------------\n');
+// }
+//
+// // // HMAC SHA-256 algorithm
+// // void hs256() {
+// //   String token;
+// //
+// //   /* Sign */
+// //   {
+// //     // Create a json web token
+// //     final jwt = JWT({
+// //       'id': 123,
+// //       'server': {'id': '3e4fc296', 'loc': 'euw-2'},
+// //     }, issuer: 'https://github.com/jonasroussel/dart_jsonwebtoken');
+// //
+// //     // Sign it
+// //     token = jwt.sign(SecretKey('secret passphrase'));
+// //
+// //     print('Signed token: $token\n');
+// //   }
+// //
+// //   /* Verify */
+// //   {
+// //     try {
+// //       // Verify a token
+// //       final jwt = JWT.verify(token, SecretKey('secret passphrase'));
+// //
+// //       print('Payload: ${jwt.payload}');
+// //     } on JWTExpiredException {
+// //       print('jwt expired');
+// //     } on JWTException catch (ex) {
+// //       print(ex.message); // ex: invalid signature
+// //     }
+// //   }
+// // }
+//
+// // RSA SHA-256 algorithm
+// void rs256() {
 //   String token;
 //
 //   /* Sign */
@@ -356,10 +127,16 @@ void main() {
 //     final jwt = JWT({
 //       'id': 123,
 //       'server': {'id': '3e4fc296', 'loc': 'euw-2'},
-//     }, issuer: 'https://github.com/jonasroussel/dart_jsonwebtoken');
+//     }, issuer: _JWTBuilder.issuer.toString());
+//
+//     print('cwd: ${Directory.current}');
 //
 //     // Sign it
-//     token = jwt.sign(SecretKey('secret passphrase'));
+//     final pem = File('${Constants.credentialsPath}/server.csr')
+//         .readAsStringSync();
+//     final key = RSAPrivateKey(pem);
+//
+//     token = jwt.sign(key, algorithm: JWTAlgorithm.RS256);
 //
 //     print('Signed token: $token\n');
 //   }
@@ -368,7 +145,11 @@ void main() {
 //   {
 //     try {
 //       // Verify a token
-//       final jwt = JWT.verify(token, SecretKey('secret passphrase'));
+//       final pem = File('${Constants.credentialsPath}/server.key')
+//           .readAsStringSync();
+//       final key = RSAPublicKey(pem);
+//
+//       final jwt = JWT.verify(token, key);
 //
 //       print('Payload: ${jwt.payload}');
 //     } on JWTExpiredException {
@@ -378,49 +159,6 @@ void main() {
 //     }
 //   }
 // }
-
-// RSA SHA-256 algorithm
-void rs256() {
-  String token;
-
-  /* Sign */
-  {
-    // Create a json web token
-    final jwt = JWT({
-      'id': 123,
-      'server': {'id': '3e4fc296', 'loc': 'euw-2'},
-    }, issuer: _JWTBuilder.issuer.toString());
-
-    print('cwd: ${Directory.current}');
-
-    // Sign it
-    final pem = File('${Constants.credentialsPath}/server.csr')
-        .readAsStringSync();
-    final key = RSAPrivateKey(pem);
-
-    token = jwt.sign(key, algorithm: JWTAlgorithm.RS256);
-
-    print('Signed token: $token\n');
-  }
-
-  /* Verify */
-  {
-    try {
-      // Verify a token
-      final pem = File('${Constants.credentialsPath}/server.key')
-          .readAsStringSync();
-      final key = RSAPublicKey(pem);
-
-      final jwt = JWT.verify(token, key);
-
-      print('Payload: ${jwt.payload}');
-    } on JWTExpiredException {
-      print('jwt expired');
-    } on JWTException catch (ex) {
-      print(ex.message); // ex: invalid signature
-    }
-  }
-}
 
 // // ECDSA P-256 algorithm
 // void es256() {
@@ -626,19 +364,6 @@ extension MapBase64Encode on Map<String, Object?> {
   // String encodeAsBase64() => json.encode(this).encodeAsBase64();
 
   String encodeAsBase64URL() => json.encode(this).encodeAsBase64URL();
-}
-
-class ValidatedClientCredentials {
-  ValidatedClientCredentials({
-    this.clientID,
-    this.clientSecret,
-    this.jsonResponse,
-  });
-
-  final String? clientID;
-  final String? clientSecret;
-
-  final JsonResponse? jsonResponse;
 }
 
 /// See https://www.oauth.com/oauth2-servers/access-tokens/access-token-response/.
