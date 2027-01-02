@@ -3,11 +3,13 @@ import 'package:dispatch/domain/models/event/event.dart';
 import 'package:dispatch/domain/models/unit/unit.dart';
 import 'package:dispatch/domain/models/unit/unit_status.dart';
 import 'package:dispatch/utils/result.dart';
+import 'package:dispatch_server/model/login/login.dart';
 import 'package:http/http.dart' as http;
 import 'package:test/test.dart';
 
 void main() {
-  // final server = DispatchServer(); // FIXME complete issue #88 first
+  // FIXME complete issue #88 first
+  // final server = DispatchServer();
 
   // TODO: add a way to reset the server's events back to a known state for each test. Will need a new reset endpoint on server that must only be used for testing, or stop the server at the end of each test.
   late DispatchApiClient apiClient;
@@ -103,6 +105,53 @@ void main() {
             ),
           );
         });
+      });
+    });
+  });
+
+  // TODO add group for login API
+  group('Login', () {
+    group('login', () {
+      final validCredentials = LoginRequest(
+        email: 'email@example.com',
+        password: 'password',
+      );
+      final emptyCredentials = LoginRequest(email: '', password: '');
+      final invalidCredentials = LoginRequest(
+        email: 'email@example.com',
+        password: 'WRONG_PASSWORD',
+      );
+
+      test('Valid login', () async {
+        final expectESR = 33277248;
+        final expectToken =
+            'e1c37dfd973353b78bb71df050e2c6e72d53034e148920383968ae49b96f1fd2';
+
+        final loginResult = await apiClient.login(validCredentials);
+        expect(loginResult, isA<Result>());
+        expect(loginResult, isA<Result<LoginResponse>>());
+        expect(loginResult, isA<Ok<LoginResponse>>());
+
+        final loginResponse = (loginResult as Ok<LoginResponse>).value;
+        expect(loginResponse.esr, expectESR);
+        expect(loginResponse.token, expectToken);
+      });
+
+      test('Empty/invalid credentials', () async {
+        for (LoginRequest credentials in [
+          emptyCredentials,
+          invalidCredentials,
+        ]) {
+          final loginResult = await apiClient.login(credentials);
+          expect(loginResult, isA<Result>());
+          expect(loginResult, isA<Result<LoginResponse>>());
+          expect(loginResult, isA<Error<LoginResponse>>());
+
+          // TODO check response code
+
+          final error = (loginResult as Error<LoginResponse>).error;
+          expect(error.toString().contains('Invalid credentials'), isTrue);
+        }
       });
     });
   });
