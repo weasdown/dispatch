@@ -3,7 +3,6 @@ import 'package:dispatch/domain/models/event/event.dart';
 import 'package:dispatch/domain/models/unit/unit.dart';
 import 'package:dispatch/domain/models/unit/unit_status.dart';
 import 'package:dispatch/utils/result.dart';
-import 'package:http/http.dart' as http;
 import 'package:test/test.dart';
 
 void main() {
@@ -14,7 +13,6 @@ void main() {
   late DispatchApiClient apiClient;
   setUp(() async {
     apiClient = DispatchApiClient(
-      client: http.Client(),
       // TODO reinstate setting of host and port from server instance once #88 complete
       // host: server.host,
       // port: server.port,
