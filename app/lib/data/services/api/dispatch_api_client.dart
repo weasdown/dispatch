@@ -180,15 +180,6 @@ final class DispatchApiClient extends ApiClient {
         filters,
       );
 
-  // TODO add example response
-  /// Logs the user into the server.
-  Future<Result<LoginResponse>> login(LoginRequest loginRequest) async => _post(
-    '/login',
-    'login response',
-    jsonEncode(loginRequest),
-    (http.Response response) => LoginResponse.fromJson(parseBodyMap(response)),
-  );
-
   Stream get stream => channel!.stream;
 
   void get requestEvents => channel!.sink.add('events');
