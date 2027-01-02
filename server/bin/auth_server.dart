@@ -11,7 +11,7 @@ void main(List<String> args) async {
   final (:port, :audience) = _parseArgs(args, log);
 
   // Build and start the auth server.
-  final authServer = AuthServer(port: port, audience: audience);
+  final authServer = AuthServer(port: port);
   await authServer.serve();
 }
 
