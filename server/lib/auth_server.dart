@@ -9,7 +9,6 @@ import 'package:shelf/shelf_io.dart' as sio;
 import 'package:shelf_router/shelf_router.dart';
 
 import 'middleware/logger.dart';
-import 'routes/auth.dart';
 import 'routes/login.dart';
 
 part 'auth_server.g.dart';
