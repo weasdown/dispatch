@@ -10,7 +10,7 @@ import '../../../domain/models/location/address.dart';
 import '../../../domain/models/person/patient.dart';
 import '../../../domain/models/unit/unit.dart';
 import '../../../utils/result.dart';
-import '../../services/api/api_client.dart';
+import '../../services/api/dispatch_api_client.dart';
 import '../../services/local_data_service.dart';
 import 'event_repository.dart';
 
@@ -39,7 +39,7 @@ class EventRepositoryRemote extends EventRepository {
   @override
   Future<Result<List<Event>>> get allEvents => eventsList;
 
-  final ApiClient _apiClient;
+  final DispatchApiClient _apiClient;
 
   // TODO implement allEvents getter (may need to be a List<Event> from a provider rather than a Stream)
   // /// Get a continuous stream of all the events.
