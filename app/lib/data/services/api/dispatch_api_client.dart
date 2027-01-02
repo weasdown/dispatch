@@ -10,6 +10,7 @@ import '../../../domain/models/unit/unit.dart';
 import '../../../domain/models/unit/unit_status.dart';
 import '../../../utils/result.dart';
 import 'api_client.dart';
+import 'search_filters.dart';
 
 typedef RequestHeaders = Map<String, String>?;
 
@@ -36,8 +37,9 @@ final class DispatchApiClient extends ApiClient {
   Future<Result<T>> _get<T extends Object>(
     String path,
     String itemType,
-    T Function(http.Response) fromJson,
-  ) async => await _sendRequest(HttpMethod.get, path, itemType, fromJson);
+    T Function(http.Response) fromJson, [
+    SearchFilters<T>? filters,
+  ]) async => await _sendRequest(HttpMethod.get, path, itemType, fromJson);
 
   // FIXME fix adding of bearer token to requests
   static String? _getBearerToken() => 'Bearer ${Constants.token}';
@@ -79,7 +81,6 @@ final class DispatchApiClient extends ApiClient {
     (http.Response response) => Event.fromJson(parseBodyMap(response)),
   );
 
-  // TODO add query parameter search filters for certain nodes, event types, priorities.
   /// Gets all [Event]s.
   /// If search filters are provided using query parameters, only events matching the filters will be returned.
   ///
@@ -113,14 +114,18 @@ final class DispatchApiClient extends ApiClient {
   ///     }
   /// ]
   /// ```
-  Future<Result<List<Event>>> getEvents() async => _get<List<Event>>(
-    '/event',
-    'events',
-    (http.Response response) =>
-        List<Map<String, dynamic>>.from(jsonDecode(response.body))
-            .map((Map<String, dynamic> eventJSON) => Event.fromJson(eventJSON))
-            .toList(),
-  );
+  Future<Result<List<Event>>> getEvents([EventSearchFilters? filters]) async =>
+      _get<List<Event>>(
+        '/event',
+        'events',
+        (http.Response response) =>
+            List<Map<String, dynamic>>.from(jsonDecode(response.body))
+                .map(
+                  (Map<String, dynamic> eventJSON) => Event.fromJson(eventJSON),
+                )
+                .toList(),
+        filters,
+      );
 
   /// Gets a single [Unit] by its [Unit.callsign].
   ///
@@ -141,7 +146,6 @@ final class DispatchApiClient extends ApiClient {
     (http.Response response) => Unit.fromJson(parseBodyMap(response)),
   );
 
-  // TODO add query parameter search filters for only logged on units, or certain unit types or nodes.
   /// Gets all known [Unit]s (whether logged on or not).
   ///
   /// Example response:
@@ -165,14 +169,16 @@ final class DispatchApiClient extends ApiClient {
   ///     }
   /// ]
   /// ```
-  Future<Result<List<Unit>>> getUnits() async => _get<List<Unit>>(
-    '/unit',
-    'units',
-    (http.Response response) =>
-        List<Map<String, dynamic>>.from(jsonDecode(response.body))
-            .map((Map<String, dynamic> unitJSON) => Unit.fromJson(unitJSON))
-            .toList(),
-  );
+  Future<Result<List<Unit>>> getUnits([UnitSearchFilters? filters]) async =>
+      _get<List<Unit>>(
+        '/unit',
+        'units',
+        (http.Response response) =>
+            List<Map<String, dynamic>>.from(jsonDecode(response.body))
+                .map((Map<String, dynamic> unitJSON) => Unit.fromJson(unitJSON))
+                .toList(),
+        filters,
+      );
 
   // TODO add example response
   /// Logs the user into the server.
@@ -209,6 +215,7 @@ final class DispatchApiClient extends ApiClient {
     String itemType,
     T Function(http.Response) fromJson, {
     Object? body,
+    SearchFilters<T>? filters,
   }) async {
     try {
       final url = _urlWithPath(path);
