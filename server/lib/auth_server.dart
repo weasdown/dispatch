@@ -14,7 +14,13 @@ import 'routes/login.dart';
 part 'auth_server.g.dart';
 
 final class AuthServer {
-  AuthServer({required this.port});
+  AuthServer({required this.port}) {
+    log = Logger(runtimeType.toString());
+    log.onRecord.listen(
+      // ignore: avoid_print
+      (LogRecord r) => print("${r.loggerName} ${r.level} ${r.message}"),
+    );
+  }
 
   static Uri get defaultAudience =>
       Uri.parse('https://${InternetAddress.loopbackIPv4.host}:1234');
@@ -23,7 +29,7 @@ final class AuthServer {
 
   final String host = 'localhost';
 
-  late final Logger log = Logger(runtimeType.toString());
+  late final Logger log;
 
   static FutureOr<Response> _notFoundHandler(Request request) =>
       Response.notFound('Endpoint ${request.url.path} not found');
