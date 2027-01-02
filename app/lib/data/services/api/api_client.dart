@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dispatch/domain/models/unit/unit.dart';
 import 'package:dispatch_server/dispatch_server.dart';
+import 'package:dispatch_server/routes/api.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -293,19 +294,3 @@ T parseBody<T>(http.Response response) => jsonDecode(response.body) as T;
 
 Map<String, dynamic> parseBodyMap(http.Response response) =>
     parseBody<Map<String, dynamic>>(response);
-
-enum HttpMethod {
-  connect,
-  delete,
-  get,
-  head,
-  options,
-  query,
-  patch,
-  post,
-  put,
-  trace;
-
-  @override
-  String toString() => name.toUpperCase();
-}
