@@ -3,7 +3,6 @@ import 'package:dispatch/domain/models/event/event.dart';
 import 'package:dispatch/domain/models/unit/unit.dart';
 import 'package:dispatch/domain/models/unit/unit_status.dart';
 import 'package:dispatch/utils/result.dart';
-import 'package:dispatch_server/model/login/login.dart';
 import 'package:http/http.dart' as http;
 import 'package:test/test.dart';
 
