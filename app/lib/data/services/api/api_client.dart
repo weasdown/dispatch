@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dispatch/domain/models/unit/unit.dart';
+import 'package:dispatch/domain/models/unit/unit_status.dart';
 import 'package:dispatch_server/dispatch_server.dart';
 import 'package:dispatch_server/model/login/login.dart';
 import 'package:dispatch_server/routes/api.dart';
