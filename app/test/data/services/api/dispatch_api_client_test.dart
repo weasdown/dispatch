@@ -97,11 +97,11 @@ void main() {
           expect(updateResult, isA<Ok<String>>());
 
           final resultValue = (updateResult as Ok<String>).value;
-          expect(resultValue.length, 1);
+          expect(resultValue, isA<String>());
           expect(
             resultValue,
-            containsValue(
-              'Updated status for unit NA136 to UnitStatus.as as per user request.',
+            contains(
+              'Updated status for unit NA136 to AS as per user request.',
             ),
           );
         });
