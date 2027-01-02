@@ -30,8 +30,10 @@ base class ApiClient {
 
   final http.Client client;
 
-  Map<String, String>? get defaultHeaders =>
-      _withAuthHeader({'Accept': 'application/json'});
+  final Map<String, String> _defaultHeaders = {'Accept': 'application/json'};
+
+  Map<String, String>? get _defaultHeadersWithAuth =>
+      _withAuthHeader(_defaultHeaders);
 
   /// Sends an HTTP GET request to the specified endpoint path then converts the
   /// response from a JSON to a [T] using [fromJson].
@@ -87,16 +89,17 @@ base class ApiClient {
       final url = _urlWithPath(path);
 
       log.fine('Sending $method request to $url');
+
+      final headers = url.path == '/login'
+          ? _defaultHeaders // AuthServer's /login endpoint does not require an authorization header.
+          : _defaultHeadersWithAuth;
+
       final response = switch (method) {
-        HttpMethod.get => await client.get(url, headers: defaultHeaders),
-        HttpMethod.post => await client.post(
-          url,
-          headers: defaultHeaders,
-          body: body,
-        ),
+        HttpMethod.get => await client.get(url, headers: headers),
+        HttpMethod.post => await client.post(url, headers: headers, body: body),
         HttpMethod.patch => await client.patch(
           url,
-          headers: defaultHeaders,
+          headers: headers,
           body: body,
         ),
         _ => throw UnimplementedError(
