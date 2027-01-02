@@ -106,29 +106,40 @@ class UnitApi extends Api {
     });
 
     // Updates the [Unit.status] for a stored unit to use the new [status].
-    final updateUnitStatus = Endpoint(
-      HttpMethod.patch,
-      '/<callsign>/<status>',
-      (Request request, String callsign, UnitStatus status) {
-        if (!_unitInDatabase(callsign)) {
-          log.warning(
-            'Could not update $callsign as requested - not in database',
-          );
-          return JsonResponse.notFound('No unit found with callsign $callsign');
-        }
-
-        _units
-            .where((Unit unit) => unit.callsign == callsign)
-            .firstOrNull
-            ?.updateStatus(newStatus: status);
-
-        log.fine(
-          'Updated status for unit $callsign to $status as per user request.',
+    final updateUnitStatus = Endpoint(HttpMethod.patch, '/<callsign>/<status>', (
+      Request request,
+      String callsign,
+      String status,
+    ) {
+      if (!_unitInDatabase(callsign)) {
+        log.warning(
+          'Could not update $callsign as requested - not in database',
         );
+        return JsonResponse.notFound('No unit found with callsign $callsign');
+      }
 
-        return JsonResponse.ok('Status for unit $callsign updated to $status.');
-      },
-    );
+      final unitStatus = UnitStatus.values
+          .where((UnitStatus unitStatus) => unitStatus.abbreviation == status)
+          .firstOrNull;
+
+      if (unitStatus == null) {
+        log.warning(
+          'Could not update $callsign as requested - unit status $status not recognised',
+        );
+        return JsonResponse.notFound('Invalid unit status: $status');
+      }
+
+      _units
+          .where((Unit unit) => unit.callsign == callsign)
+          .firstOrNull
+          ?.updateStatus(newStatus: unitStatus);
+
+      log.fine(
+        'Updated status for unit $callsign to $status as per user request.',
+      );
+
+      return JsonResponse.ok('Status for unit $callsign updated to $status.');
+    });
 
     return [getUnits, getUnit, createUnit, deleteUnit, updateUnitStatus];
   }
