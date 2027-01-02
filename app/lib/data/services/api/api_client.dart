@@ -33,6 +33,15 @@ base class ApiClient {
   Map<String, String>? get defaultHeaders =>
       _withAuthHeader({'Accept': 'application/json'});
 
+  /// Sends an HTTP GET request to the specified endpoint path then converts the
+  /// response from a JSON to a [T] using [fromJson].
+  Future<Result<T>> get<T extends Object>(
+    String path,
+    String itemType,
+    T Function(http.Response) fromJson, [
+    SearchFilters<T>? filters,
+  ]) async => await sendRequest(HttpMethod.get, path, itemType, fromJson);
+
   final String host;
 
   late Logger log;

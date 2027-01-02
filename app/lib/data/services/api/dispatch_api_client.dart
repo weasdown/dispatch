@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:dispatch_server/dispatch_server.dart';
-import 'package:dispatch_server/routes/api.dart';
 import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/web_socket_channel.dart';
 
@@ -31,15 +30,6 @@ final class DispatchApiClient extends ApiClient {
     _channel = WebSocketChannel.connect(_channelUri);
     return channel!;
   }
-
-  /// Sends an HTTP GET request to the specified endpoint path then converts the
-  /// response from a JSON to a [T] using [fromJson].
-  Future<Result<T>> _get<T extends Object>(
-    String path,
-    String itemType,
-    T Function(http.Response) fromJson, [
-    SearchFilters<T>? filters,
-  ]) async => await sendRequest(HttpMethod.get, path, itemType, fromJson);
 
   // FIXME fix adding of bearer token to requests
   static String? _getBearerToken() => 'Bearer ${Constants.token}';
@@ -75,7 +65,7 @@ final class DispatchApiClient extends ApiClient {
   ///     "category": 3
   /// }
   /// ```
-  Future<Result<Event>> getEvent(EventID id) async => _get(
+  Future<Result<Event>> getEvent(EventID id) async => get(
     '/event/$id',
     'event',
     (http.Response response) => Event.fromJson(parseBodyMap(response)),
@@ -115,7 +105,7 @@ final class DispatchApiClient extends ApiClient {
   /// ]
   /// ```
   Future<Result<List<Event>>> getEvents([EventSearchFilters? filters]) async =>
-      _get<List<Event>>(
+      get<List<Event>>(
         '/event',
         'events',
         (http.Response response) =>
@@ -140,7 +130,7 @@ final class DispatchApiClient extends ApiClient {
   ///     ]
   /// }
   /// ```
-  Future<Result<Unit>> getUnit(String callsign) async => _get<Unit>(
+  Future<Result<Unit>> getUnit(String callsign) async => get<Unit>(
     '/unit/$callsign',
     'unit',
     (http.Response response) => Unit.fromJson(parseBodyMap(response)),
@@ -170,7 +160,7 @@ final class DispatchApiClient extends ApiClient {
   /// ]
   /// ```
   Future<Result<List<Unit>>> getUnits([UnitSearchFilters? filters]) async =>
-      _get<List<Unit>>(
+      get<List<Unit>>(
         '/unit',
         'units',
         (http.Response response) =>
